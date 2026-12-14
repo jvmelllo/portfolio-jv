@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lerSecoes, acharSecao } from './conteudo.ts';
+import { lerSecoes, acharSecao, subsecoes } from './conteudo.ts';
 
 test('separa as seções pelo título e guarda o nível', () => {
   const secoes = lerSecoes('# Cursos\n\n## Em destaque\n\n### Excel\n- Emissor: PUC-Rio\n');
@@ -65,4 +65,42 @@ test('o perfil real tem nome e título', () => {
   const perfil = acharSecao(lerSecoes(readFileSync('conteudo/perfil.md', 'utf8')), 'Perfil');
   assert.equal(perfil.campos.Nome, 'João Vitor Mello');
   assert.match(perfil.campos['Título'], /análise de dados e BI/);
+});
+
+test('descarta a seção inteira quando "Mostrar no site" não é sim', () => {
+  const titulos = (valor: string) =>
+    lerSecoes(`# Formação\n## UFU\n- Período: 2020\n- Mostrar no site: ${valor}\n## IBMR\n- Situação: cursando\n`).map((s) => s.titulo);
+  assert.deepEqual(titulos('não'), ['Formação', 'IBMR']);
+  assert.deepEqual(titulos('[PREENCHER] (sim ou não)'), ['Formação', 'IBMR']);
+  assert.deepEqual(titulos(''), ['Formação', 'IBMR']);
+  assert.deepEqual(titulos('sim'), ['Formação', 'UFU', 'IBMR']);
+});
+
+test('"Mostrar no site" é instrução, não vira campo', () => {
+  const [secao] = lerSecoes('# UFU\n- Mostrar no site: sim\n- Período: 2020\n');
+  assert.deepEqual(secao.campos, { Período: '2020' });
+});
+
+test('lista só as subseções que pertencem à seção', () => {
+  const secoes = lerSecoes('# Cursos\n## Em destaque\n### Excel\n### Power BI\n## Ver mais\n### LGPD\n');
+  assert.deepEqual(subsecoes(secoes, 'Em destaque').map((s) => s.titulo), ['Excel', 'Power BI']);
+  assert.deepEqual(subsecoes(secoes, 'Ver mais').map((s) => s.titulo), ['LGPD']);
+});
+
+test('a formação real mostra o IBMR e o Ânima Social', () => {
+  const secoes = lerSecoes(readFileSync('conteudo/formacao.md', 'utf8')).filter((s) => s.nivel === 2);
+  const ibmr = secoes[0];
+  assert.equal(ibmr.campos['Instituição'], 'Centro Universitário IBMR');
+  assert.ok(ibmr.campos['Início'] && ibmr.campos['Previsão de conclusão']);
+  assert.ok(secoes.some((s) => s.titulo.includes('Ânima Social')));
+});
+
+test('os certificados reais em destaque têm emissor, data e link de verificação', () => {
+  const secoes = lerSecoes(readFileSync('conteudo/cursos-e-certificacoes.md', 'utf8'));
+  const destaque = subsecoes(secoes, 'Em destaque');
+  const mais = subsecoes(secoes, 'Ver mais');
+  assert.equal(destaque.length, 6);
+  assert.equal(mais.length, 7);
+  for (const { titulo, campos } of destaque) assert.ok(campos.Emissor && campos.Data && campos.Link, titulo);
+  for (const { titulo, campos } of mais) assert.ok(campos.Emissor && campos.Data, titulo);
 });

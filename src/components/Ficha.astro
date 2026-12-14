@@ -1,0 +1,39 @@
+---
+// Lista de rótulo e valor, usada nos projetos e na formação.
+interface Props {
+  itens: [rotulo: string, valor: string][];
+}
+
+const { itens } = Astro.props;
+---
+
+<dl>
+  {
+    itens.map(([rotulo, valor]) => (
+      <>
+        <dt>{rotulo}</dt>
+        <dd>{valor}</dd>
+      </>
+    ))
+  }
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: fit-content(7.5rem) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    max-width: 38rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  dt {
+    color: var(--texto-2);
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

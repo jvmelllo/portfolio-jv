@@ -1,6 +1,10 @@
 ---
 import Abertura from '../components/Abertura.astro';
+import Certificados from '../components/Certificados.astro';
+import Contato from '../components/Contato.astro';
+import Formacao from '../components/Formacao.astro';
 import Projetos from '../components/Projetos.astro';
+import Sobre from '../components/Sobre.astro';
 import Base from '../layouts/Base.astro';
 import { lerSecoes, acharSecao } from '../lib/conteudo.ts';
 import perfilMd from '../../conteudo/perfil.md?raw';
@@ -8,38 +12,13 @@ import perfilMd from '../../conteudo/perfil.md?raw';
 const secoesPerfil = lerSecoes(perfilMd);
 const perfil = acharSecao(secoesPerfil, 'Perfil').campos;
 const contatos = acharSecao(secoesPerfil, 'Contatos').campos;
-
-// Provisório: cada texto "Entra na etapa" sai quando a seção for construída.
-const secoes = [
-  { id: 'sobre', titulo: 'Sobre', etapa: 5 },
-  { id: 'formacao', titulo: 'Formação', etapa: 5 },
-  { id: 'certificados', titulo: 'Certificados', etapa: 5 },
-  { id: 'contato', titulo: 'Contato', etapa: 5 },
-];
 ---
 
 <Base titulo={`${perfil.Nome}: análise de dados e BI`} descricao={`${perfil['Título']}.`}>
   <Abertura nome={perfil.Nome} titulo={perfil['Título']} contatos={contatos} />
   <Projetos />
-
-  {
-    secoes.map(({ id, titulo, etapa }) => (
-      <section id={id} class="secao conteiner" aria-labelledby={`titulo-${id}`}>
-        <h2 id={`titulo-${id}`}>{titulo}</h2>
-        <p class="provisorio">Entra na etapa {etapa}.</p>
-      </section>
-    ))
-  }
+  <Sobre />
+  <Formacao />
+  <Certificados />
+  <Contato contatos={contatos} />
 </Base>
-
-<style>
-  .secao {
-    padding-block: 3rem;
-    min-height: 60vh;
-  }
-
-  .provisorio {
-    margin-top: 0.75rem;
-    color: var(--texto-2);
-  }
-</style>

@@ -1,6 +1,6 @@
 // Transforma conteudo/projetos.md nos projetos do site.
 // Entra só o que tem número no título ("## 1. Nome"). Com "Pergunta", o projeto ganha bloco grande.
-import { lerSecoes } from './conteudo.ts';
+import { lerSecoes, maiuscula } from './conteudo.ts';
 
 export interface Link {
   texto: string;
@@ -38,8 +38,6 @@ const LINKS = [
   ['Jogar', 'Jogar no navegador'],
   ['Repositório', 'Ver código'],
 ] as const;
-
-const maiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 function lerImagem(nome: string, campos: Record<string, string>): Imagem | undefined {
   const arquivo = campos.Imagem;

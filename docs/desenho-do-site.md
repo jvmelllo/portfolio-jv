@@ -45,7 +45,8 @@ O contraste dos textos foi calculado e fica em 6,6 ou mais, exceto no bloco do p
 | Texto do botão | `#FFFFFF` | `#0B1F16` |
 | Gráfico: homens | `#1B8A55` | `#2FA56A` |
 | Gráfico: mulheres | `#7A5BC7` | `#9B82E8` |
-| Projeto 1, com texto `#F4F9F1` | `#14533A` | `#1A4A35` |
+| Faixa da Formação | `#E3EFE6` | `#173026` |
+| Projeto 1 e Contato, com texto `#F4F9F1` | `#14533A` | `#1A4A35` |
 | Projeto 2, com texto `#10331F` (claro) e `#E6F2EA` (escuro) | `#CFE8D3` | `#17362A` |
 | Projeto 3, com texto `#FFFFFF` | `#1F7A50` | `#236B49` |
 
@@ -60,6 +61,7 @@ Verde e violeta continuam distintos para quem tem daltonismo (testado nos dois t
 - Astro, site estático. Motivo: gera páginas prontas e leves, e o conteúdo fica separado do layout.
 - O site lê os textos de `conteudo/`. Campo vazio ou com `[PREENCHER]` não aparece.
 - Imagens de projeto ficam em `conteudo/arquivos/projetos/`. O Astro publica tudo que estiver nessa pasta, por isso ela é separada de foto, currículo e certificados.
+- Seção com `- Mostrar no site:` só aparece se a resposta for "sim".
 - Projeto novo: adicionar uma seção numerada em `conteudo/projetos.md`. Com "Pergunta", vira bloco grande.
 - Fora da primeira versão: tudo que está em `IDEIAS.md`.
 
@@ -70,6 +72,6 @@ Uma por vez. Ao fim de cada uma: rodar o projeto, conferir no celular e no compu
 - [x] 2. Base em Astro: cores, fonte, menu e temas claro e escuro. Pronto quando o build passa e a página abre nos dois tamanhos.
 - [x] 3. Abertura com o gráfico. Pronto quando dá para entender quem é e o que busca em poucos segundos.
 - [x] 4. Projetos, com imagens tiradas dos repositórios e reduzidas. Pronto quando os links funcionam e as imagens estão leves.
-- [ ] 5. Sobre, Formação, Certificados e Contato. Pronto quando nenhum `[PREENCHER]` aparece.
+- [x] 5. Sobre, Formação, Certificados e Contato. Pronto quando nenhum `[PREENCHER]` aparece.
 - [ ] 6. Revisão: acessibilidade, teclado, links (incluindo abrir cada verificação de certificado), peso e dados pessoais.
 - [ ] 7. GitHub e Vercel, com confirmação do João antes de cada push ou publicação.

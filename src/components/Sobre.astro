@@ -1,0 +1,77 @@
+---
+import cursosMd from '../../conteudo/cursos-e-certificacoes.md?raw';
+import perfilMd from '../../conteudo/perfil.md?raw';
+import { acharSecao, lerSecoes, maiuscula, subsecoes } from '../lib/conteudo.ts';
+
+const perfil = lerSecoes(perfilMd);
+const sobre = acharSecao(perfil, 'Sobre mim').texto;
+const habilidades = Object.entries(acharSecao(perfil, 'Habilidades').campos);
+
+const idiomas = subsecoes(lerSecoes(cursosMd), 'Idiomas')
+  .filter(({ campos }) => Object.keys(campos).length > 0)
+  .map(({ titulo, campos }) => [
+    titulo.replace(/ \(.+\)$/, ''),
+    Object.entries(campos).map(([campo, nivel]) => `${campo}: ${nivel}.`).join(' '),
+  ]);
+---
+
+<section id="sobre" class="conteiner" aria-labelledby="titulo-sobre">
+  <div>
+    <h2 id="titulo-sobre">Sobre</h2>
+    <p>{sobre}</p>
+  </div>
+  <dl>
+    {
+      [...habilidades, ...idiomas].map(([grupo, lista]) => (
+        <div>
+          <dt>{grupo}</dt>
+          <dd>{maiuscula(lista)}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding-block: 3.5rem;
+  }
+
+  p {
+    margin-top: 1rem;
+    font-size: 1.1875rem;
+  }
+
+  dl {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--texto-2);
+    font-size: 0.9375rem;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  /* Dados vem primeiro e maior, porque é a área que busco. */
+  div:first-child > dd {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  @media (min-width: 60rem) {
+    section {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+      gap: 3.5rem;
+      padding-block: 5rem;
+    }
+  }
+</style>

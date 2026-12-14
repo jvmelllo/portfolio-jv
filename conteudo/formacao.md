@@ -18,5 +18,5 @@
 - Onde: laboratório MediaLab, IBMR Barra (Ânima Hub)
 - Período: segundo semestre de 2025
 - Carga horária: 80 horas de extensão e 40 horas de pesquisa
-- Contexto: projeto em grupo.
+- Contexto: projeto em grupo
 - Meu papel: estudante pesquisador, responsável pelo desenvolvimento

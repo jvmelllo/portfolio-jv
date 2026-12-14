@@ -29,12 +29,12 @@ const menores = projetos.filter((p) => !p.principal);
 
   /* Três verdes que se alternam. Cada bloco troca as cores, e textos e botões acompanham. */
   .principais > :global(:nth-child(3n + 1)) {
-    --fundo: #14533A;
+    --fundo: var(--bloco-escuro);
     --texto: #F4F9F1;
     --texto-2: #C9E3D2;
     --acao: #F4F9F1;
     --sobre-acao: #14533A;
-    --linha: #14533A;
+    --linha: var(--bloco-escuro);
   }
 
   .principais > :global(:nth-child(3n + 2)) {
@@ -53,11 +53,6 @@ const menores = projetos.filter((p) => !p.principal);
     --acao: #FFFFFF;
     --sobre-acao: #14533A;
     --linha: #1F7A50;
-  }
-
-  :global([data-tema='escuro']) .principais > :global(:nth-child(3n + 1)) {
-    --fundo: #1A4A35;
-    --linha: #1A4A35;
   }
 
   :global([data-tema='escuro']) .principais > :global(:nth-child(3n + 2)) {

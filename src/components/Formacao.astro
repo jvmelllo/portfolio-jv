@@ -1,0 +1,63 @@
+---
+import formacaoMd from '../../conteudo/formacao.md?raw';
+import { lerSecoes, maiuscula } from '../lib/conteudo.ts';
+import Ficha from './Ficha.astro';
+
+// Cada "## Título" de formacao.md vira um item. O primeiro campo aparece como frase logo abaixo do título.
+const itens = lerSecoes(formacaoMd)
+  .filter((secao) => secao.nivel === 2)
+  .map(({ titulo, campos }) => {
+    const [primeiro, ...resto] = Object.entries(campos);
+    return {
+      titulo,
+      frase: maiuscula(primeiro[1]),
+      ficha: resto.map(([campo, valor]): [string, string] => [campo, maiuscula(valor)]),
+    };
+  });
+---
+
+<section id="formacao" aria-labelledby="titulo-formacao">
+  <div class="conteiner">
+    <h2 id="titulo-formacao">Formação</h2>
+    <div class="itens">
+      {
+        itens.map(({ titulo, frase, ficha }) => (
+          <article>
+            <h3>{titulo}</h3>
+            <p>{frase}</p>
+            <Ficha itens={ficha} />
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: 3.5rem;
+    background: var(--faixa);
+  }
+
+  .itens {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+  }
+
+  p {
+    margin-block: 0.5rem 1.25rem;
+  }
+
+  @media (min-width: 60rem) {
+    section {
+      padding-block: 5rem;
+    }
+
+    .itens {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3.5rem;
+    }
+  }
+</style>

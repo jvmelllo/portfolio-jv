@@ -7,6 +7,8 @@
   --acao: #14633D;
   --sobre-acao: #FFFFFF;
   --linha: #D3E2D8;
+  --faixa: #E3EFE6;
+  --bloco-escuro: #14533A;
   --homens: #1B8A55;
   --mulheres: #7A5BC7;
 
@@ -24,6 +26,8 @@
   --acao: #8FD6AE;
   --sobre-acao: #0B1F16;
   --linha: #274536;
+  --faixa: #173026;
+  --bloco-escuro: #1A4A35;
   --homens: #2FA56A;
   --mulheres: #9B82E8;
 }
@@ -56,7 +60,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -72,9 +77,20 @@ h2 {
   font-size: clamp(1.75rem, 4vw, 2.5rem);
 }
 
+h3 {
+  font-size: 1.375rem;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
 p {
   margin: 0;
   max-width: 38rem;
+}
+
+a {
+  color: var(--acao);
+  text-underline-offset: 0.2em;
 }
 
 :focus-visible {

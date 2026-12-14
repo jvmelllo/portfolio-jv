@@ -1,0 +1,53 @@
+---
+import { maiuscula } from '../lib/conteudo.ts';
+import type { Secao } from '../lib/conteudo.ts';
+
+const { titulo, campos } = Astro.props as Secao;
+---
+
+<li>
+  <div>
+    <h3>{titulo}</h3>
+    <p>{campos.Emissor}</p>
+  </div>
+  <p class="quando">{maiuscula([campos.Data, campos['Carga horária']].filter(Boolean).join(', '))}</p>
+  {campos.Link && <a href={campos.Link} aria-label={`Verificar certificado: ${titulo}`}>Verificar certificado</a>}
+</li>
+
+<style>
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--linha);
+  }
+
+  h3 {
+    font-size: 1.125rem;
+  }
+
+  p {
+    margin-top: 0.25rem;
+    color: var(--texto-2);
+    font-size: 0.9375rem;
+  }
+
+  a {
+    justify-self: start;
+    padding-block: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 48rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr) 17rem 10.5rem;
+      gap: 2rem;
+      align-items: baseline;
+    }
+
+    a {
+      padding-block: 0.25rem;
+    }
+  }
+</style>
