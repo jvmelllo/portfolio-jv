@@ -7,6 +7,8 @@
   --acao: #14633D;
   --sobre-acao: #FFFFFF;
   --linha: #D3E2D8;
+  --homens: #1B8A55;
+  --mulheres: #7A5BC7;
 
   --fonte: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --largura: 70rem;
@@ -22,6 +24,8 @@
   --acao: #8FD6AE;
   --sobre-acao: #0B1F16;
   --linha: #274536;
+  --homens: #2FA56A;
+  --mulheres: #9B82E8;
 }
 
 *,
@@ -77,6 +81,29 @@ p {
   outline: 3px solid var(--acao);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--acao);
+  border-radius: 6px;
+  color: var(--acao);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.botao:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.botao.principal {
+  background: var(--acao);
+  color: var(--sobre-acao);
 }
 
 .conteiner {

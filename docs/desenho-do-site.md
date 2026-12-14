@@ -26,11 +26,12 @@ Menu: Projetos, Sobre, Formação, Certificados, Contato. O item da seção atua
 6. **Contato:** e-mail, LinkedIn e GitHub. Sem formulário e sem telefone.
 
 ## Gráfico da abertura
-- Dados: `data/dados_exemplo.csv` do repositório `jvmelllo/equidade-salarial-GQS` (400 pessoas fictícias, 9 cargos). Guardar uma cópia no projeto.
+- Dados: `data/dados_exemplo.csv` do repositório `jvmelllo/equidade-salarial-GQS` (400 pessoas fictícias, 9 cargos). Cópia em `src/dados/equidade-salarial.csv`.
 - Forma: uma linha por cargo, um ponto por pessoa, mulheres acima e homens abaixo, com um traço na média de cada grupo. Salário em escala logarítmica.
 - A legenda diz sempre: "Dados fictícios do Monitor de Equidade Salarial".
 - É um SVG desenhado na geração do site, sem biblioteca. Tocar ou passar o mouse num cargo mostra as duas médias.
-- Precisa de texto alternativo e de uma tabela equivalente para leitores de tela.
+- Tem texto alternativo e uma tabela que qualquer pessoa pode abrir. É por ela que leitor de tela e teclado chegam às médias.
+- O título do gráfico ("A média das mulheres é menor em 8 dos 9 cargos") é contado a partir dos dados, não escrito à mão.
 
 ## Cores
 O contraste dos textos foi calculado e fica em 6,8 ou mais (o mínimo recomendado é 4,5).
@@ -64,7 +65,7 @@ Uma por vez. Ao fim de cada uma: rodar o projeto, conferir no celular e no compu
 
 - [x] 1. Conteúdo atualizado, desenho salvo, Git local iniciado.
 - [x] 2. Base em Astro: cores, fonte, menu e temas claro e escuro. Pronto quando o build passa e a página abre nos dois tamanhos.
-- [ ] 3. Abertura com o gráfico. Pronto quando dá para entender quem é e o que busca em poucos segundos.
+- [x] 3. Abertura com o gráfico. Pronto quando dá para entender quem é e o que busca em poucos segundos.
 - [ ] 4. Projetos, com imagens tiradas dos repositórios e reduzidas. Pronto quando os links funcionam e as imagens estão leves.
 - [ ] 5. Sobre, Formação, Certificados e Contato. Pronto quando nenhum `[PREENCHER]` aparece.
 - [ ] 6. Revisão: acessibilidade, teclado, links (incluindo abrir cada verificação de certificado), peso e dados pessoais.

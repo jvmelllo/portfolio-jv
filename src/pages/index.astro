@@ -1,9 +1,12 @@
 ---
+import Abertura from '../components/Abertura.astro';
 import Base from '../layouts/Base.astro';
 import { lerSecoes, acharSecao } from '../lib/conteudo.ts';
 import perfilMd from '../../conteudo/perfil.md?raw';
 
-const perfil = acharSecao(lerSecoes(perfilMd), 'Perfil').campos;
+const secoesPerfil = lerSecoes(perfilMd);
+const perfil = acharSecao(secoesPerfil, 'Perfil').campos;
+const contatos = acharSecao(secoesPerfil, 'Contatos').campos;
 
 // Provisório: cada texto "Entra na etapa" sai quando a seção for construída.
 const secoes = [
@@ -16,10 +19,7 @@ const secoes = [
 ---
 
 <Base titulo={`${perfil.Nome}: análise de dados e BI`} descricao={`${perfil['Título']}.`}>
-  <section class="abertura conteiner">
-    <h1>{perfil.Nome}</h1>
-    <p>{perfil['Título']}.</p>
-  </section>
+  <Abertura nome={perfil.Nome} titulo={perfil['Título']} contatos={contatos} />
 
   {
     secoes.map(({ id, titulo, etapa }) => (
@@ -32,17 +32,6 @@ const secoes = [
 </Base>
 
 <style>
-  .abertura {
-    display: grid;
-    gap: 1rem;
-    padding-block: 4rem 5rem;
-  }
-
-  .abertura p {
-    font-size: 1.1875rem;
-    max-width: 30rem;
-  }
-
   .secao {
     padding-block: 3rem;
     min-height: 60vh;

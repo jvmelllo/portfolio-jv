@@ -1,0 +1,73 @@
+---
+import GraficoSalarios from './GraficoSalarios.astro';
+
+interface Props {
+  nome: string;
+  titulo: string;
+  contatos: Record<string, string>;
+}
+
+const { nome, titulo, contatos } = Astro.props;
+const email = contatos['E-mail profissional'];
+
+// Contato sem endereço em conteudo/perfil.md não vira botão.
+const botoes = [
+  { texto: 'GitHub', href: contatos.GitHub },
+  { texto: 'LinkedIn', href: contatos.LinkedIn },
+  { texto: 'E-mail', href: email && `mailto:${email}` },
+].filter((botao) => botao.href);
+---
+
+<section class="abertura conteiner">
+  <div>
+    <h1>{nome}</h1>
+    <p>{titulo}.</p>
+    <div class="botoes">
+      <a class="botao principal" href="#projetos">Ver projetos</a>
+      {botoes.map(({ texto, href }) => <a class="botao" href={href}>{texto}</a>)}
+    </div>
+  </div>
+  <GraficoSalarios />
+</section>
+
+<style>
+  .abertura {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: 4rem 4rem;
+  }
+
+  p {
+    margin-top: 1rem;
+    max-width: 30rem;
+    font-size: 1.1875rem;
+  }
+
+  .botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  /* No celular, "Ver projetos" ocupa a linha toda e os contatos dividem a de baixo. */
+  @media (max-width: 29.99rem) {
+    .botoes > * {
+      flex: 1;
+    }
+
+    .botoes > .principal {
+      flex-basis: 100%;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .abertura {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+      align-items: center;
+      gap: 3rem;
+      padding-block: 3rem 5rem;
+    }
+  }
+</style>

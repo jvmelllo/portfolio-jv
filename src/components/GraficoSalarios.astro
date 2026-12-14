@@ -1,0 +1,304 @@
+---
+// Gráfico da abertura. O SVG é desenhado quando o site é gerado, então o visitante
+// não baixa os dados nem uma biblioteca de gráficos. Regras em docs/desenho-do-site.md.
+import csv from '../dados/equidade-salarial.csv?raw';
+import { formatarDiferenca, formatarReais, lerPessoas, posicaoLog, resumirPorCargo } from '../lib/salarios.ts';
+import type { Grupo } from '../lib/salarios.ts';
+
+const pessoas = lerPessoas(csv);
+const cargos = resumirPorCargo(pessoas);
+const mulheresAbaixo = cargos.filter((c) => c.diferenca < 0).length;
+
+const LARGURA = 380;
+const ALTURA_LINHA = 30;
+const BASE = 4 + cargos.length * ALTURA_LINHA;
+const escala = { de: 2200, ate: 33000, inicio: 96, fim: 374 };
+const x = (salario: number) => posicaoLog(salario, escala).toFixed(1);
+
+const marcas = [
+  { valor: 3000, texto: 'R$ 3 mil', ancora: 'middle', xTexto: x(3000) },
+  { valor: 10000, texto: 'R$ 10 mil', ancora: 'middle', xTexto: x(10000) },
+  { valor: 30000, texto: 'R$ 30 mil', ancora: 'end', xTexto: LARGURA },
+];
+
+// Espalha os pontos na vertical só para não ficarem empilhados. A altura não tem significado.
+const pontos = (grupo: Grupo, y: number) =>
+  grupo.salarios.map((s, i) => `<circle cx="${x(s)}" cy="${y + ((i * 7) % 9) - 4}" r="2"/>`).join('');
+
+const linhas = cargos.map((c, i) => {
+  const topo = 4 + i * ALTURA_LINHA;
+  return {
+    ...c,
+    topo,
+    grupos: [
+      { classe: 'mulheres', y: topo + 8, ...c.mulheres },
+      { classe: 'homens', y: topo + 22, ...c.homens },
+    ],
+    leitura: `${c.cargo}, em média: mulheres ${formatarReais(c.mulheres.media)}, homens ${formatarReais(c.homens.media)}.`,
+  };
+});
+---
+
+<figure>
+  <figcaption>
+    <p class="titulo">A média das mulheres é menor em {mulheresAbaixo} dos {cargos.length} cargos</p>
+    <p>Dados fictícios do Monitor de Equidade Salarial. Cada ponto é uma pessoa e o traço é a média.</p>
+    <ul>
+      <li><span class="chave mulheres"></span>Mulheres</li>
+      <li><span class="chave homens"></span>Homens</li>
+    </ul>
+  </figcaption>
+
+  <svg
+    id="grafico-salarios"
+    viewBox={`0 0 ${LARGURA} ${BASE + 18}`}
+    role="img"
+    aria-label={`Gráfico de pontos com os salários de ${pessoas.length} pessoas fictícias em ${cargos.length} cargos, de ${cargos[0].cargo} a ${cargos.at(-1)!.cargo}, separados por mulheres e homens. As médias estão na tabela logo abaixo.`}
+  >
+    {
+      marcas.map((m) => (
+        <>
+          <line class="marca" x1={x(m.valor)} x2={x(m.valor)} y1="4" y2={BASE} />
+          <text class="eixo" x={m.xTexto} y={BASE + 14} text-anchor={m.ancora}>{m.texto}</text>
+        </>
+      ))
+    }
+    {
+      linhas.map((l) => (
+        <g class="cargo" data-leitura={l.leitura}>
+          <rect class="faixa" x="0" y={l.topo} width={LARGURA} height={ALTURA_LINHA} rx="4" />
+          <text x="88" y={l.topo + 19} text-anchor="end">{l.cargo}</text>
+          {l.grupos.map((g) => (
+            <g class={g.classe}>
+              <g class="pontos" set:html={pontos(g, g.y)} />
+              <line class="contorno" x1={x(g.media)} x2={x(g.media)} y1={g.y - 7} y2={g.y + 7} />
+              <line class="media" x1={x(g.media)} x2={x(g.media)} y1={g.y - 7} y2={g.y + 7} />
+            </g>
+          ))}
+        </g>
+      ))
+    }
+  </svg>
+
+  <p class="leitura" id="leitura-salarios"></p>
+
+  <details>
+    <summary>Ver as médias em tabela</summary>
+    <table>
+      <caption>
+        Salário médio por cargo, com dados fictícios. A diferença compara a média das mulheres com a dos homens.
+        No gráfico, a escala é logarítmica: a mesma distância vale a mesma diferença em porcentagem.
+      </caption>
+      <thead>
+        <tr><th scope="col">Cargo</th><th scope="col">Mulheres</th><th scope="col">Homens</th><th scope="col">Diferença</th></tr>
+      </thead>
+      <tbody>
+        {
+          cargos.map((c) => (
+            <tr>
+              <th scope="row">{c.cargo}</th>
+              <td>{formatarReais(c.mulheres.media)}</td>
+              <td>{formatarReais(c.homens.media)}</td>
+              <td>{formatarDiferenca(c.diferenca)}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </details>
+</figure>
+
+<script>
+  const grafico = document.querySelector<SVGSVGElement>('#grafico-salarios')!;
+  const leitura = document.querySelector<HTMLElement>('#leitura-salarios')!;
+  const convite = 'Escolha um cargo no gráfico para ver as médias.';
+  let ativo: SVGGElement | null = null;
+
+  function escolher(cargo: SVGGElement | null) {
+    ativo?.classList.remove('ativo');
+    cargo?.classList.add('ativo');
+    grafico.classList.toggle('com-ativo', cargo !== null);
+    leitura.textContent = cargo?.dataset.leitura ?? convite;
+    ativo = cargo;
+  }
+
+  const cargoEm = (evento: Event) => (evento.target as Element).closest<SVGGElement>('.cargo');
+
+  // Com o mouse, basta passar por cima. No toque, o cargo continua escolhido depois de soltar o dedo.
+  grafico.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'mouse') escolher(cargoEm(e));
+  });
+  grafico.addEventListener('pointerleave', (e) => {
+    if (e.pointerType === 'mouse') escolher(null);
+  });
+  grafico.addEventListener('click', (e) => escolher(cargoEm(e)));
+
+  escolher(null);
+</script>
+
+<style>
+  figure {
+    margin: 0;
+    max-width: 32rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--texto-2);
+  }
+
+  .titulo {
+    color: var(--texto);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+    margin-bottom: 0.25rem;
+  }
+
+  ul {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0.5rem 0;
+    padding: 0;
+    list-style: none;
+    color: var(--texto);
+  }
+
+  .chave {
+    display: inline-block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.375rem;
+    border-radius: 50%;
+    background: var(--cor);
+  }
+
+  .mulheres {
+    --cor: var(--mulheres);
+  }
+
+  .homens {
+    --cor: var(--homens);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-size: 14px;
+  }
+
+  text {
+    fill: var(--texto);
+  }
+
+  .eixo {
+    fill: var(--texto-2);
+    font-size: 13px;
+  }
+
+  .marca {
+    stroke: var(--linha);
+  }
+
+  .cargo {
+    cursor: pointer;
+  }
+
+  .faixa {
+    fill: transparent;
+  }
+
+  .ativo .faixa {
+    fill: var(--linha);
+    fill-opacity: 0.6;
+  }
+
+  .com-ativo .cargo:not(.ativo) {
+    opacity: 0.4;
+  }
+
+  .pontos {
+    fill: var(--cor);
+    fill-opacity: 0.55;
+  }
+
+  .contorno {
+    stroke: var(--fundo);
+    stroke-width: 6;
+  }
+
+  .media {
+    stroke: var(--cor);
+    stroke-width: 3;
+  }
+
+  .leitura {
+    min-height: 2.9em;
+    margin-top: 0.5rem;
+    color: var(--texto);
+  }
+
+  summary {
+    display: inline-block;
+    padding-block: 0.625rem;
+    color: var(--acao);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+  }
+
+  caption {
+    padding-bottom: 0.75rem;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.375rem 0 0.375rem 0.5rem;
+    border-top: 1px solid var(--linha);
+    color: var(--texto);
+    text-align: right;
+    font-weight: 400;
+  }
+
+  th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  thead th {
+    border-top: 0;
+    color: var(--texto-2);
+  }
+
+  @media (max-width: 22rem) {
+    table {
+      font-size: 0.8125rem;
+    }
+
+    th,
+    td {
+      padding-left: 0.25rem;
+    }
+  }
+
+  @media (min-width: 30rem) {
+    svg {
+      font-size: 12px;
+    }
+
+    .eixo {
+      font-size: 11px;
+    }
+
+    .leitura {
+      min-height: 1.45em;
+    }
+  }
+</style>
