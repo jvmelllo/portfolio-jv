@@ -92,7 +92,8 @@ A ordem aqui é a ordem no site.
 ## Idiomas
 
 ### Inglês (Open English)
-- Situação e nível: [PREENCHER]
+- Leitura e escrita: avançado
+- Conversação: intermediário a avançado
 
 ## Certificações (provas oficiais, não cursos)
 - [PREENCHER] nome, emissor, mês/ano, link de verificação

@@ -1,0 +1,86 @@
+/* Cores aprovadas em docs/desenho-do-site.md. O tema é escolhido em layouts/Base.astro. */
+:root {
+  color-scheme: light;
+  --fundo: #F3F8F4;
+  --texto: #10261C;
+  --texto-2: #3B5346;
+  --acao: #14633D;
+  --sobre-acao: #FFFFFF;
+  --linha: #D3E2D8;
+
+  --fonte: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --largura: 70rem;
+  --margem: clamp(1rem, 5vw, 2.5rem);
+  --altura-menu: 3rem;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #10241B;
+  --texto: #E6F2EA;
+  --texto-2: #A9C4B5;
+  --acao: #8FD6AE;
+  --sobre-acao: #0B1F16;
+  --linha: #274536;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--altura-menu) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  position: relative;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 4rem);
+}
+
+h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+p {
+  margin: 0;
+  max-width: 38rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--acao);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.conteiner {
+  max-width: var(--largura);
+  margin-inline: auto;
+  padding-inline: var(--margem);
+}

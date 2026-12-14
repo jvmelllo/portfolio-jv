@@ -63,7 +63,7 @@ Verde e violeta continuam distintos para quem tem daltonismo (testado nos dois t
 Uma por vez. Ao fim de cada uma: rodar o projeto, conferir no celular e no computador, registrar um commit e mostrar ao João.
 
 - [x] 1. Conteúdo atualizado, desenho salvo, Git local iniciado.
-- [ ] 2. Base em Astro: cores, fonte, menu e temas claro e escuro. Pronto quando o build passa e a página abre nos dois tamanhos.
+- [x] 2. Base em Astro: cores, fonte, menu e temas claro e escuro. Pronto quando o build passa e a página abre nos dois tamanhos.
 - [ ] 3. Abertura com o gráfico. Pronto quando dá para entender quem é e o que busca em poucos segundos.
 - [ ] 4. Projetos, com imagens tiradas dos repositórios e reduzidas. Pronto quando os links funcionam e as imagens estão leves.
 - [ ] 5. Sobre, Formação, Certificados e Contato. Pronto quando nenhum `[PREENCHER]` aparece.

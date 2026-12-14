@@ -1,0 +1,65 @@
+---
+import '@fontsource-variable/schibsted-grotesk/wght.css';
+import fonte from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import '../styles/base.css';
+import Cabecalho from '../components/Cabecalho.astro';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+}
+
+const { titulo, descricao } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="font" type="font/woff2" href={fonte} crossorigin />
+    <script is:inline>
+      // Roda antes de a página aparecer, para não piscar no tema errado.
+      // Vale a escolha salva; sem ela, vale o tema do aparelho.
+      (() => {
+        let salvo = null;
+        try {
+          salvo = localStorage.getItem('tema');
+        } catch {}
+        const escuro = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.tema = salvo ?? (escuro ? 'escuro' : 'claro');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <Cabecalho />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  .pular {
+    position: absolute;
+    left: var(--margem);
+    top: 0;
+    z-index: 3;
+    padding: 0.75rem 1rem;
+    background: var(--acao);
+    color: var(--sobre-acao);
+    transform: translateY(-110%);
+  }
+
+  .pular:focus {
+    transform: none;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

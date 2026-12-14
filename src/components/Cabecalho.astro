@@ -1,0 +1,199 @@
+---
+const itens = [
+  ['projetos', 'Projetos'],
+  ['sobre', 'Sobre'],
+  ['formacao', 'Formação'],
+  ['certificados', 'Certificados'],
+  ['contato', 'Contato'],
+];
+---
+
+<header>
+  <div class="barra">
+    <nav aria-label="Seções da página">
+      <ul>
+        {itens.map(([id, nome]) => <li><a href={`#${id}`}>{nome}</a></li>)}
+      </ul>
+    </nav>
+    <button type="button" id="tema" aria-label="Mudar de tema">
+      <svg class="sol" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5"></circle>
+        <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"></path>
+      </svg>
+      <svg class="lua" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<script>
+  const raiz = document.documentElement;
+  const botao = document.querySelector<HTMLButtonElement>('#tema')!;
+  const aparelhoEscuro = matchMedia('(prefers-color-scheme: dark)');
+
+  function descreverBotao() {
+    botao.setAttribute('aria-label', raiz.dataset.tema === 'escuro' ? 'Mudar para tema claro' : 'Mudar para tema escuro');
+  }
+
+  function temaSalvo() {
+    try {
+      return localStorage.getItem('tema');
+    } catch {
+      return null;
+    }
+  }
+
+  botao.addEventListener('click', () => {
+    raiz.dataset.tema = raiz.dataset.tema === 'escuro' ? 'claro' : 'escuro';
+    try {
+      localStorage.setItem('tema', raiz.dataset.tema);
+    } catch {}
+    descreverBotao();
+  });
+
+  aparelhoEscuro.addEventListener('change', () => {
+    if (temaSalvo()) return;
+    raiz.dataset.tema = aparelhoEscuro.matches ? 'escuro' : 'claro';
+    descreverBotao();
+  });
+
+  descreverBotao();
+
+  // Marca no menu a seção que está na tela.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('header nav a')];
+  const secoes = links.map((link) => document.querySelector<HTMLElement>(link.hash)!);
+
+  function marcarSecaoAtual() {
+    const linha = innerHeight * 0.4;
+    const noFim = scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const atual = noFim ? secoes.length - 1 : secoes.findLastIndex((s) => s.getBoundingClientRect().top <= linha);
+    links.forEach((link, i) => {
+      if (i === atual) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  addEventListener('scroll', marcarSecaoAtual, { passive: true });
+  addEventListener('resize', marcarSecaoAtual);
+  marcarSecaoAtual();
+</script>
+
+<style>
+  /* No celular o menu ocupa a largura toda e fica preso no topo. O botão de tema
+     fica logo abaixo e sobe com a página. "contents" deixa o menu preso na página
+     inteira, e não só dentro do cabeçalho. */
+  header,
+  .barra {
+    display: contents;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--fundo);
+    border-bottom: 1px solid var(--linha);
+  }
+
+  ul {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0 var(--margem);
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    height: var(--altura-menu);
+    color: var(--texto);
+    font-size: clamp(0.8125rem, 3.9vw, 1rem);
+    text-decoration: none;
+    border-block: 3px solid transparent;
+  }
+
+  a:hover {
+    color: var(--acao);
+  }
+
+  a[aria-current] {
+    color: var(--acao);
+    border-bottom-color: currentColor;
+  }
+
+  button {
+    position: absolute;
+    top: calc(var(--altura-menu) + 0.5rem);
+    right: calc(var(--margem) - 0.625rem);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--texto);
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--acao);
+  }
+
+  svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sol,
+  :global([data-tema='escuro']) .lua {
+    display: none;
+  }
+
+  :global([data-tema='escuro']) .sol {
+    display: block;
+  }
+
+  @media (min-width: 48rem) {
+    header {
+      display: block;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--fundo);
+      border-bottom: 1px solid var(--linha);
+    }
+
+    .barra {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: var(--largura);
+      margin-inline: auto;
+      padding-inline: var(--margem);
+    }
+
+    nav {
+      position: static;
+      border: 0;
+    }
+
+    ul {
+      gap: 2rem;
+      padding: 0;
+    }
+
+    button {
+      position: static;
+      margin-right: -0.625rem;
+    }
+  }
+</style>

@@ -35,4 +35,8 @@ Quem visita: principalmente recrutadores, muitas vezes pelo celular.
 - Antes de publicar um certificado ou currículo, me lembre de conferir se o arquivo tem dados pessoais.
 
 ## Comandos
-(preencher depois que a tecnologia for escolhida)
+- `npm install`: baixa os pacotes (só na primeira vez ou depois de clonar).
+- `npm run dev`: abre o site em http://localhost:4321 e atualiza a cada edição.
+- `npm test`: testa a leitura dos textos de `conteudo/`.
+- `npm run build`: gera o site final em `dist/`.
+- `npm run preview`: mostra o site final gerado.
