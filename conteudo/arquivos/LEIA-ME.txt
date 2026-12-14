@@ -1,2 +1,3 @@
 Coloque aqui: foto, currículo em PDF, certificados e imagens dos projetos.
 Antes, confira se os arquivos não mostram CPF, RG, endereço ou telefone: tudo no site fica público.
+Imagens dos projetos vão na pasta projetos/. O site publica tudo o que estiver nela.

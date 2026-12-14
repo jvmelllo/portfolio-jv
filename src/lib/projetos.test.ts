@@ -1,0 +1,69 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { lerProjetos } from './projetos.ts';
+
+const projeto = (campos: string, titulo = '## 1. Projeto') => lerProjetos(`# Projetos\n\n${titulo}\n${campos}\n`)[0];
+
+test('lê só as seções numeradas e tira o número do nome', () => {
+  const projetos = lerProjetos('# Projetos\n## 1. Monitor\n- Resumo: a\n## 2. Calculadora (RJ)\n- Resumo: b\n## Em construção: PRF\n- Resumo: c\n');
+  assert.deepEqual(projetos.map((p) => p.nome), ['Monitor', 'Calculadora (RJ)']);
+});
+
+test('projeto com pergunta é principal', () => {
+  assert.equal(projeto('- Pergunta: Quanto custa?').principal, true);
+  assert.equal(projeto('- Resumo: um jogo').principal, false);
+});
+
+test('mostra os detalhes em ordem fixa, com maiúscula, e pula os que faltam', () => {
+  const { detalhes } = projeto('- Meu papel: projeto individual\n- Tecnologias: Python\n- Contexto: [PREENCHER]');
+  assert.deepEqual(detalhes, [
+    ['Ferramentas', 'Python'],
+    ['Meu papel', 'Projeto individual'],
+  ]);
+});
+
+test('começa o resumo com maiúscula', () => {
+  assert.equal(projeto('- Resumo: jogo de pênaltis').resumo, 'Jogo de pênaltis');
+});
+
+test('separa o endereço do link da observação entre parênteses', () => {
+  const { links } = projeto('- Repositório: https://github.com/a\n- Demo: https://a.app/ (pode levar 30 segundos para abrir)');
+  assert.deepEqual(links, [
+    { texto: 'Abrir demonstração', url: 'https://a.app/', observacao: 'pode levar 30 segundos para abrir' },
+    { texto: 'Ver código', url: 'https://github.com/a', observacao: undefined },
+  ]);
+});
+
+test('lê a imagem com descrição e legenda', () => {
+  const { imagem } = projeto('- Imagem: tela.png\n- Descrição da imagem: Tela inicial.\n- Legenda da imagem: Dados fictícios.');
+  assert.deepEqual(imagem, { arquivo: 'tela.png', descricao: 'Tela inicial.', legenda: 'Dados fictícios.' });
+});
+
+test('projeto com imagem por preencher fica sem imagem', () => {
+  assert.equal(projeto('- Imagem: [PREENCHER] (print do jogo)').imagem, undefined);
+});
+
+test('avisa quando a imagem não tem descrição para leitor de tela', () => {
+  assert.throws(() => projeto('- Imagem: tela.png', '## 1. Jogo'), /Jogo.*Descrição da imagem/);
+});
+
+test('os projetos reais estão completos e as imagens existem', () => {
+  const projetos = lerProjetos(readFileSync('conteudo/projetos.md', 'utf8'));
+  assert.deepEqual(projetos.map((p) => [p.nome, p.principal]), [
+    ['Monitor de Equidade Salarial', true],
+    ['Controle Financeiro', true],
+    ['Calculadora de gasto veicular (RJ)', true],
+    ['Sistema de Clínica Veterinária', false],
+    ['Penalty Shootout', false],
+  ]);
+  for (const p of projetos) {
+    assert.ok(p.links.length > 0, `${p.nome} sem link`);
+    if (p.imagem) assert.ok(existsSync(`conteudo/arquivos/projetos/${p.imagem.arquivo}`), `falta ${p.imagem.arquivo}`);
+  }
+  for (const p of projetos.filter((p) => !p.principal)) {
+    const detalhes = Object.fromEntries(p.detalhes);
+    assert.match(detalhes.Contexto, /em grupo/, `${p.nome} precisa dizer que foi em grupo`);
+    assert.ok(detalhes['Meu papel'], `${p.nome} precisa dizer o papel`);
+  }
+});

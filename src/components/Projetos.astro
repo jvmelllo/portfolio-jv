@@ -1,0 +1,80 @@
+---
+import projetosMd from '../../conteudo/projetos.md?raw';
+import { lerProjetos } from '../lib/projetos.ts';
+import Projeto from './Projeto.astro';
+
+const projetos = lerProjetos(projetosMd);
+const principais = projetos.filter((p) => p.principal);
+const menores = projetos.filter((p) => !p.principal);
+---
+
+<section id="projetos" aria-labelledby="titulo-projetos">
+  <h2 id="titulo-projetos" class="conteiner">Projetos</h2>
+  <div class="principais">
+    {principais.map((projeto) => <Projeto {...projeto} />)}
+  </div>
+  <div class="menores">
+    {menores.map((projeto) => <Projeto {...projeto} />)}
+  </div>
+</section>
+
+<style>
+  section {
+    padding-top: 2rem;
+  }
+
+  h2 {
+    margin-bottom: 1.5rem;
+  }
+
+  /* Três verdes que se alternam. Cada bloco troca as cores, e textos e botões acompanham. */
+  .principais > :global(:nth-child(3n + 1)) {
+    --fundo: #14533A;
+    --texto: #F4F9F1;
+    --texto-2: #C9E3D2;
+    --acao: #F4F9F1;
+    --sobre-acao: #14533A;
+    --linha: #14533A;
+  }
+
+  .principais > :global(:nth-child(3n + 2)) {
+    --fundo: #CFE8D3;
+    --texto: #10331F;
+    --texto-2: #2C5140;
+    --acao: #14533A;
+    --sobre-acao: #FFFFFF;
+    --linha: #CFE8D3;
+  }
+
+  .principais > :global(:nth-child(3n + 3)) {
+    --fundo: #1F7A50;
+    --texto: #FFFFFF;
+    --texto-2: #E6F5EC;
+    --acao: #FFFFFF;
+    --sobre-acao: #14533A;
+    --linha: #1F7A50;
+  }
+
+  :global([data-tema='escuro']) .principais > :global(:nth-child(3n + 1)) {
+    --fundo: #1A4A35;
+    --linha: #1A4A35;
+  }
+
+  :global([data-tema='escuro']) .principais > :global(:nth-child(3n + 2)) {
+    --fundo: #17362A;
+    --texto: #E6F2EA;
+    --texto-2: #A9C4B5;
+    --acao: #8FD6AE;
+    --sobre-acao: #0B1F16;
+    --linha: #274536;
+  }
+
+  :global([data-tema='escuro']) .principais > :global(:nth-child(3n + 3)) {
+    --fundo: #236B49;
+    --linha: #236B49;
+  }
+
+  .menores {
+    padding-block: 1rem;
+  }
+</style>

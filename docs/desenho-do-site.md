@@ -34,7 +34,7 @@ Menu: Projetos, Sobre, Formação, Certificados, Contato. O item da seção atua
 - O título do gráfico ("A média das mulheres é menor em 8 dos 9 cargos") é contado a partir dos dados, não escrito à mão.
 
 ## Cores
-O contraste dos textos foi calculado e fica em 6,8 ou mais (o mínimo recomendado é 4,5).
+O contraste dos textos foi calculado e fica em 6,6 ou mais, exceto no bloco do projeto 3, que fica entre 4,7 e 6,4 (o mínimo recomendado é 4,5).
 
 | Uso | Claro | Escuro |
 |---|---|---|
@@ -45,8 +45,9 @@ O contraste dos textos foi calculado e fica em 6,8 ou mais (o mínimo recomendad
 | Texto do botão | `#FFFFFF` | `#0B1F16` |
 | Gráfico: homens | `#1B8A55` | `#2FA56A` |
 | Gráfico: mulheres | `#7A5BC7` | `#9B82E8` |
-| Bloco escuro, com texto `#F4F9F1` | `#14533A` | `#1A4A35` |
-| Bloco pálido, com texto `#10331F` | `#CFE8D3` | a definir na etapa 4 |
+| Projeto 1, com texto `#F4F9F1` | `#14533A` | `#1A4A35` |
+| Projeto 2, com texto `#10331F` (claro) e `#E6F2EA` (escuro) | `#CFE8D3` | `#17362A` |
+| Projeto 3, com texto `#FFFFFF` | `#1F7A50` | `#236B49` |
 
 Verde e violeta continuam distintos para quem tem daltonismo (testado nos dois temas).
 
@@ -58,6 +59,8 @@ Verde e violeta continuam distintos para quem tem daltonismo (testado nos dois t
 ## Técnica
 - Astro, site estático. Motivo: gera páginas prontas e leves, e o conteúdo fica separado do layout.
 - O site lê os textos de `conteudo/`. Campo vazio ou com `[PREENCHER]` não aparece.
+- Imagens de projeto ficam em `conteudo/arquivos/projetos/`. O Astro publica tudo que estiver nessa pasta, por isso ela é separada de foto, currículo e certificados.
+- Projeto novo: adicionar uma seção numerada em `conteudo/projetos.md`. Com "Pergunta", vira bloco grande.
 - Fora da primeira versão: tudo que está em `IDEIAS.md`.
 
 ## Etapas
@@ -66,7 +69,7 @@ Uma por vez. Ao fim de cada uma: rodar o projeto, conferir no celular e no compu
 - [x] 1. Conteúdo atualizado, desenho salvo, Git local iniciado.
 - [x] 2. Base em Astro: cores, fonte, menu e temas claro e escuro. Pronto quando o build passa e a página abre nos dois tamanhos.
 - [x] 3. Abertura com o gráfico. Pronto quando dá para entender quem é e o que busca em poucos segundos.
-- [ ] 4. Projetos, com imagens tiradas dos repositórios e reduzidas. Pronto quando os links funcionam e as imagens estão leves.
+- [x] 4. Projetos, com imagens tiradas dos repositórios e reduzidas. Pronto quando os links funcionam e as imagens estão leves.
 - [ ] 5. Sobre, Formação, Certificados e Contato. Pronto quando nenhum `[PREENCHER]` aparece.
 - [ ] 6. Revisão: acessibilidade, teclado, links (incluindo abrir cada verificação de certificado), peso e dados pessoais.
 - [ ] 7. GitHub e Vercel, com confirmação do João antes de cada push ou publicação.
