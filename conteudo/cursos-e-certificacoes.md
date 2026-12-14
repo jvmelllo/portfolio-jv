@@ -80,6 +80,7 @@ A ordem aqui é a ordem no site.
 
 ### Treinamento de técnicas de comunicação e oratória
 - Emissor: Universidade Federal de Uberlândia
+- Mostrar no site: não
 - Data: março de 2023
 - Carga horária: 16 horas
 - Link:
@@ -93,7 +94,7 @@ A ordem aqui é a ordem no site.
 
 ### Inglês (Open English)
 - Leitura e escrita: avançado
-- Conversação: intermediário a avançado
+- Conversação: intermediário
 
 ## Certificações (provas oficiais, não cursos)
 - [PREENCHER] nome, emissor, mês/ano, link de verificação

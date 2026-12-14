@@ -11,7 +11,7 @@
 - Instituição: Universidade Federal de Uberlândia (UFU)
 - Situação: não concluído, curso iniciado novamente no IBMR
 - Período: 2020 a 2023
-- Mostrar no site: [PREENCHER] (sim ou não)
+- Mostrar no site: não
 
 ## Pesquisa e extensão: Ânima Social
 - O que é: projeto de iniciação científica e extensão, um aplicativo de troca e doação

@@ -23,6 +23,7 @@ Só entra no site o projeto com número no título. A imagem fica em arquivos/pr
 - Resumo: aplicativo para acompanhar fluxo de caixa, definir orçamentos e metas e receber alertas de gastos.
 - Tecnologias: Python, MySQL, Streamlit, Plotly, pandas, pytest, Ollama (IA local opcional)
 - Destaques: cerca de 250 testes automatizados, código em camadas, importação de CSV, demonstração com dados fictícios.
+- Meu papel: responsável pelo desenvolvimento
 - Repositório: https://github.com/jvmelllo/controle-financeiro
 - Demo: https://controle-financeiro-7gu49mqhtedyohdvceqzqd.streamlit.app/ (Se aparecer um aviso em inglês de que o app está dormindo, clique no botão azul e espere até um minuto.)
 - Imagem: controle-financeiro.png
@@ -35,6 +36,7 @@ Só entra no site o projeto com número no título. A imagem fica em arquivos/pr
 - Resumo: informa distância, tempo, combustível e pedágio de uma viagem de carro no estado do Rio de Janeiro.
 - Tecnologias: Python, Streamlit, API do OpenRouteService, dados do OpenStreetMap
 - Destaques: três formas de usar (web, terminal e planilha Excel), tarifas de pedágio com fonte e vigência.
+- Meu papel: responsável pelo desenvolvimento
 - Repositório: https://github.com/jvmelllo/calculadora-gasto-veicular
 - Demo: https://calculadora-gasto-veicular-rj.streamlit.app/ (Se aparecer um aviso em inglês de que o app está dormindo, clique no botão azul e espere até um minuto.)
 - Imagem: calculadora-gasto-veicular.png
