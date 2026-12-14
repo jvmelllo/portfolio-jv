@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referência visual da abertura</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Referência visual, não é código do site. Segue o tema do computador (claro ou escuro). */
+:root{--fundo:#F3F8F4;--texto:#10261C;--texto2:#3B5346;--acao:#14633D;--sobre-acao:#FFFFFF;--homens:#1B8A55;--mulheres:#7A5BC7;--grade:#D3E2D8}
+@media (prefers-color-scheme:dark){:root{--fundo:#10241B;--texto:#E6F2EA;--texto2:#A9C4B5;--acao:#8FD6AE;--sobre-acao:#0B1F16;--homens:#2FA56A;--mulheres:#9B82E8;--grade:#274536}}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:'Schibsted Grotesk',sans-serif}
+main{max-width:1120px;margin:0 auto;padding:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:32px;align-items:center}
+h1{font-size:clamp(2.5rem,6vw,4rem);line-height:1.04;letter-spacing:-.02em;margin:0 0 16px}
+p{font-size:1.125rem;line-height:1.5;margin:0 0 24px;max-width:34em}
+a{display:inline-block;padding:11px 18px;border-radius:6px;font-weight:500;text-decoration:none;color:var(--acao);border:1px solid var(--acao);margin:0 8px 8px 0}
+a.principal{background:var(--acao);color:var(--sobre-acao)}
+.legenda{font-size:.875rem;line-height:1.45;color:var(--texto2)}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+</style>
+</head>
+<body>
+<main>
+<div>
+<h1>João Vitor Mello</h1>
+<p>Estudante de Sistemas de Informação em busca da primeira oportunidade em análise de dados e BI.</p>
+<a class="principal" href="#">Ver projetos</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a href="#">E-mail</a>
+</div>
+<div>
+<svg id="g" viewBox="0 0 380 292" width="100%" role="img" aria-label="Gráfico de pontos com 400 salários fictícios em nove cargos, separados por mulheres e homens, com um traço na média de cada grupo."></svg>
+<div class="legenda"><i style="background:var(--mulheres)"></i>Mulheres&ensp;<i style="background:var(--homens)"></i>Homens&ensp;Traço: média. <span id="dica">Dados fictícios do Monitor de Equidade Salarial.</span></div>
+</div>
+</main>
+<script>
+// Cada cargo: [salários das mulheres, salários dos homens], em centenas de reais. Base fictícia.
+var D=[[[27,29,28,31,30,25,30,32,30,28,26,26,26,30,32,34],[31,28,28,30,24,30,30,29,29,27,32,25,24,35]],[[46,42,45,41,46,48,49,41,40,49,42,52,36,44,46,43,51,47,43,42,42,49,33,39,34,41,42,42,41,43,49,53],[52,40,47,40,44,51,55,47,45,50,50,39,44,49,49,40,50,42,52,54,37,50,54,42,48,43,56,46,42,40,46]],[[54,55,64,66,77,78,59,69,56,69,58,71,79,70,55,65,66,62,65,63,62,58,64,64,78,66,72,61,78,61,66,64,66,82,78,68,78,71,67,69,63,64,71,65,64,60,58,65,56,68,77,69],[79,71,73,65,71,64,85,75,76,70,78,82,91,70,79,65,64,65,69,53,72,70,64,77,94,68,68,64,80,74,68,88,70,84,58,80,66,58,55,64,63,80,85,61,59,88,71,68,75,61,62,79,75,63,70,59,73]],[[99,96,95,99,111,102,110,88,99,96,86,96,104,92,78,107,110,83,78,88,93,89,98,90,92],[95,112,124,83,122,103,91,96,114,109,116,110,97,73,106,115,111,128,101,88,95,84,100,130,102,123,85,102,94,113,117,85,103,106,112,104,82]],[[102,108,108,98,97,125,94,107,103,99,119,111,100,80,135,102],[94,111,113,96,108,119,110,98,97,118,112,97,96,104,102,118,121,101,97,91,132,95,89,119,114]],[[144,135,125,111,122,125,116,117,120,142,118,141,115,135],[139,140,121,126,122,154,156,119,127,163,116,112,156,155,136,137,144,145,117,127,129,112,126,113,124]],[[129,125,132,128,133,140],[129,135,127,138,159,139,159,143,200,153,136,134]],[[175,132,172,148,129,166,171,206,136,157,118],[161,196,204,152,193,207,198,175,174,154,156,161,199,149,151,207,184]],[[268,271,231,265,264],[303,298,261,209,282]]];
+var N=['Trainee','Júnior','Pleno','Sênior','Supervisor','Coordenador','Especialista','Gerente','Diretor'];
+var C=['var(--mulheres)','var(--homens)'],s=document.getElementById('g'),h='',lo=Math.log(22),hi=Math.log(330);
+function x(v){return 96+(Math.log(v)-lo)/(hi-lo)*278}
+function media(g){return g.reduce(function(a,v){return a+v},0)/g.length}
+[[30,'R$ 3 mil','middle'],[100,'R$ 10 mil','middle'],[300,'R$ 30 mil','end']].forEach(function(t){h+='<line x1="'+x(t[0])+'" x2="'+x(t[0])+'" y1="4" y2="272" style="stroke:var(--grade)"/><text x="'+(t[2]==='end'?378:x(t[0]))+'" y="288" font-size="13" text-anchor="'+t[2]+'" style="fill:var(--texto2)">'+t[1]+'</text>'});
+D.forEach(function(c,i){var y=6+i*30;h+='<text x="88" y="'+(y+18)+'" font-size="13" text-anchor="end" style="fill:var(--texto)">'+N[i]+'</text>';
+c.forEach(function(g,k){var b=y+6+k*14,m=x(media(g)).toFixed(1);
+g.forEach(function(v,j){h+='<circle cx="'+x(v).toFixed(1)+'" cy="'+(b+((j*7)%9)-4)+'" r="2" style="fill:'+C[k]+'" fill-opacity=".55"/>'});
+h+='<line x1="'+m+'" x2="'+m+'" y1="'+(b-7)+'" y2="'+(b+7)+'" style="stroke:var(--fundo)" stroke-width="6"/><line x1="'+m+'" x2="'+m+'" y1="'+(b-7)+'" y2="'+(b+7)+'" style="stroke:'+C[k]+'" stroke-width="3"/>'});
+h+='<rect data-i="'+i+'" x="0" y="'+(y-2)+'" width="380" height="30" fill="transparent"/>'});
+s.innerHTML=h;
+var dica=document.getElementById('dica'),padrao=dica.textContent;
+function mil(v){return 'R$ '+(v/10).toFixed(1).replace('.',',')+' mil'}
+s.addEventListener('pointermove',function(e){var i=e.target.getAttribute('data-i');if(i===null)return;dica.textContent=N[i]+' (fictício): mulheres '+mil(media(D[i][0]))+', homens '+mil(media(D[i][1]))+'.'});
+s.addEventListener('pointerleave',function(){dica.textContent=padrao});
+</script>
+</body>
+</html>
