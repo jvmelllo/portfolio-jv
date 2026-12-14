@@ -12,7 +12,7 @@ Só entra no site o projeto com número no título. A imagem fica em arquivos/pr
 - Origem: começou como trabalho de Gestão e Qualidade de Software (IBMR) e foi refeito como projeto de análise de dados.
 - Meu papel: projeto individual, desenvolvido com apoio de IA (Claude)
 - Repositório: https://github.com/jvmelllo/equidade-salarial-GQS
-- Demo: https://equidade-salarial-gqs.streamlit.app/ (Se a demonstração estiver dormindo, clique no botão para acordá-la e espere alguns segundos.)
+- Demo: https://equidade-salarial-gqs.streamlit.app/ (Se aparecer um aviso em inglês de que o app está dormindo, clique no botão azul e espere até um minuto.)
 - Imagem: equidade-salarial.png
 - Descrição da imagem: Gráfico com três estimativas do hiato salarial: 14,7% sem controles, 13,2% controlando tempo de empresa e escolaridade, e 6,3% controlando também o cargo.
 - Legenda da imagem: O modelo parte de 14,7%, e não dos 13,7% das médias, porque usa o logaritmo do salário.
@@ -24,7 +24,7 @@ Só entra no site o projeto com número no título. A imagem fica em arquivos/pr
 - Tecnologias: Python, MySQL, Streamlit, Plotly, pandas, pytest, Ollama (IA local opcional)
 - Destaques: cerca de 250 testes automatizados, código em camadas, importação de CSV, demonstração com dados fictícios.
 - Repositório: https://github.com/jvmelllo/controle-financeiro
-- Demo: https://controle-financeiro-7gu49mqhtedyohdvceqzqd.streamlit.app/ (Se a demonstração estiver dormindo, clique no botão para acordá-la e espere cerca de 30 segundos.)
+- Demo: https://controle-financeiro-7gu49mqhtedyohdvceqzqd.streamlit.app/ (Se aparecer um aviso em inglês de que o app está dormindo, clique no botão azul e espere até um minuto.)
 - Imagem: controle-financeiro.png
 - Descrição da imagem: Gráfico de rosca dos gastos por categoria: lazer 33,8%, alimentação 26%, transporte 21,2% e assinaturas 19%.
 - Legenda da imagem: Gastos por categoria, com dados fictícios.
@@ -36,7 +36,7 @@ Só entra no site o projeto com número no título. A imagem fica em arquivos/pr
 - Tecnologias: Python, Streamlit, API do OpenRouteService, dados do OpenStreetMap
 - Destaques: três formas de usar (web, terminal e planilha Excel), tarifas de pedágio com fonte e vigência.
 - Repositório: https://github.com/jvmelllo/calculadora-gasto-veicular
-- Demo: https://calculadora-gasto-veicular-rj.streamlit.app/ (Se a demonstração estiver dormindo, clique no botão para acordá-la e espere alguns segundos.)
+- Demo: https://calculadora-gasto-veicular-rj.streamlit.app/ (Se aparecer um aviso em inglês de que o app está dormindo, clique no botão azul e espere até um minuto.)
 - Imagem: calculadora-gasto-veicular.png
 - Descrição da imagem: Tela de resultado: custo total de R$ 13,49 em uma viagem de 26 km e 30 minutos, sem pedágio.
 - Legenda da imagem: Resultado de uma viagem de 26 km.

@@ -7,18 +7,24 @@ interface Props {
 const { itens } = Astro.props;
 ---
 
-<dl>
-  {
-    itens.map(([rotulo, valor]) => (
-      <>
-        <dt>{rotulo}</dt>
-        <dd>{valor}</dd>
-      </>
-    ))
-  }
-</dl>
+<div>
+  <dl>
+    {
+      itens.map(([rotulo, valor]) => (
+        <>
+          <dt>{rotulo}</dt>
+          <dd>{valor}</dd>
+        </>
+      ))
+    }
+  </dl>
+</div>
 
 <style>
+  div {
+    container-type: inline-size;
+  }
+
   dl {
     display: grid;
     grid-template-columns: fit-content(7.5rem) minmax(0, 1fr);
@@ -35,5 +41,17 @@ const { itens } = Astro.props;
 
   dd {
     margin: 0;
+  }
+
+  /* Com a letra do aparelho aumentada não cabem duas colunas: o valor vai para baixo do rótulo. */
+  @container (max-width: 17rem) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    dd {
+      margin-bottom: 0.75rem;
+    }
   }
 </style>

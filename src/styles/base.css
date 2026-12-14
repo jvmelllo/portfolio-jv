@@ -57,6 +57,7 @@ body {
   font-family: var(--fonte);
   font-size: 1.0625rem;
   line-height: 1.55;
+  overflow-wrap: break-word;
 }
 
 h1,

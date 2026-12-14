@@ -29,7 +29,7 @@ const observacoes = links.flatMap((link) => link.observacao ?? []);
     {
       foto && imagem && (
         <figure>
-          <a href={foto.src}>
+          <a href={foto.src} aria-label={`Ampliar imagem. ${imagem.descricao}`}>
             <Image
               src={foto}
               alt={imagem.descricao}

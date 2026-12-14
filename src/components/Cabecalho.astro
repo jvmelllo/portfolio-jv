@@ -99,9 +99,13 @@ const itens = [
   ul {
     display: flex;
     justify-content: space-between;
+    gap: 0.3125rem;
     margin: 0;
     padding: 0 var(--margem);
     list-style: none;
+    /* Com a letra do aparelho aumentada, o menu rola para o lado em vez de alargar a página. */
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 
   a {
@@ -118,9 +122,24 @@ const itens = [
     color: var(--acao);
   }
 
+  /* Contorno por dentro, porque a lista que rola cortaria o de fora.
+     A margem negativa compensa o espaço, então nada se mexe. */
+  a:focus-visible {
+    margin-inline: -0.375rem;
+    padding-inline: 0.375rem;
+    outline-offset: -3px;
+  }
+
   a[aria-current] {
     color: var(--acao);
     border-bottom-color: currentColor;
+  }
+
+  /* No alto contraste do Windows, borda transparente vira visível em todos os itens. */
+  @media (forced-colors: active) {
+    a:not([aria-current]) {
+      border-color: Canvas;
+    }
   }
 
   button {
