@@ -101,4 +101,4 @@ Uma por vez. Ao fim de cada uma: rodar o projeto, conferir no celular e no compu
 - [x] 4. Projetos, com imagens tiradas dos repositórios e reduzidas. Pronto quando os links funcionam e as imagens estão leves.
 - [x] 5. Sobre, Formação, Certificados e Contato. Pronto quando nenhum `[PREENCHER]` aparece.
 - [x] 6. Revisão: acessibilidade, teclado, links (incluindo abrir cada verificação de certificado), peso e dados pessoais.
-- [ ] 7. GitHub e Vercel, com confirmação do João antes de cada push ou publicação.
+- [x] 7. GitHub e Vercel, com confirmação do João antes de cada push ou publicação. No ar em https://joaovitormello.vercel.app, publicado pela Vercel a cada envio para a branch main do repositório privado jvmelllo/portfolio-jv.
