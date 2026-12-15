@@ -32,8 +32,8 @@ Só entra no site o projeto com número no título. A imagem fica em arquivos/pr
 - Funcionalidades: Lançamentos: entradas e saídas com histórico, filtros, edição e exclusão; Dashboard: saldo, entradas × saídas, gastos por categoria e evolução do saldo, com período ajustável; Orçamento mensal: limite por categoria com semáforo (dentro do limite, atenção a partir de 80% e estourado); Metas de reserva: contribuições, progresso, prazo e reserva sugerida; Assistente: alertas com sugestões por regras e chat opcional com IA local; Importação de CSV: modelo pronto, validação linha a linha e detecção de duplicados
 - Gráfico: financeiro
 
-## 3. Calculadora de gasto veicular (RJ)
-- Pergunta: Quanto custa essa viagem de carro?
+## 3. Calculadora de Gasto Veicular (RJ)
+- Pergunta: Quanto custa esta viagem de carro?
 - Área: Calculadora
 - Resposta: A partir da origem e do destino, o app calcula distância, tempo, combustível e pedágio no estado do Rio de Janeiro.
 - Resumo: informa distância, tempo, combustível e pedágio de uma viagem de carro no estado do Rio de Janeiro.

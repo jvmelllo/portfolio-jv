@@ -105,7 +105,7 @@ test('os projetos reais estão completos e as imagens existem', () => {
   assert.deepEqual(projetos.map((p) => [p.nome, p.principal]), [
     ['Monitor de Equidade Salarial', true],
     ['Controle Financeiro', true],
-    ['Calculadora de gasto veicular (RJ)', true],
+    ['Calculadora de Gasto Veicular (RJ)', true],
     ['Sistema de Clínica Veterinária', false],
     ['Penalty Shootout', false],
   ]);
@@ -116,7 +116,7 @@ test('os projetos reais estão completos e as imagens existem', () => {
     if (p.imagem) assert.ok(existsSync(`conteudo/arquivos/projetos/${p.imagem.arquivo}`), `falta ${p.imagem.arquivo}`);
   }
   // Controle Financeiro e Calculadora listam o que o app faz, no fim do bloco.
-  for (const p of projetos.filter((p) => ['Controle Financeiro', 'Calculadora de gasto veicular (RJ)'].includes(p.nome))) {
+  for (const p of projetos.filter((p) => ['Controle Financeiro', 'Calculadora de Gasto Veicular (RJ)'].includes(p.nome))) {
     assert.ok(p.funcionalidades.length >= 4 && p.funcionalidades.length <= 6, `${p.nome}: liste de 4 a 6 funcionalidades`);
     for (const item of p.funcionalidades) assert.match(item, /^[^:]+: .+/, `${p.nome}: "${item}" precisa do formato Termo: descrição`);
     assert.ok(p.imagem || p.grafico, `${p.nome} precisa de imagem ou de uma parte do app`);
@@ -127,7 +127,7 @@ test('os projetos reais estão completos e as imagens existem', () => {
     [
       ['Monitor de Equidade Salarial', 'salarios'],
       ['Controle Financeiro', 'financeiro'],
-      ['Calculadora de gasto veicular (RJ)', 'calculadora'],
+      ['Calculadora de Gasto Veicular (RJ)', 'calculadora'],
       ['Sistema de Clínica Veterinária', 'clinica'],
     ],
   );

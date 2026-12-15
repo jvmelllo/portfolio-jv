@@ -31,25 +31,26 @@ Uma frase solta.
 ## Pesquisa e extensão: Projeto Z
 - O que é: projeto de extensão, um aplicativo
 - Onde: laboratório W
+- Situação: concluído
 - Período: segundo semestre de 2025
 - Carga horária: 80 horas de extensão e 40 horas de pesquisa
 - Contexto: projeto em grupo
 - Meu papel: estudante pesquisador
 `;
 
-test('lê cada etapa com tipo, selo, local e detalhes', () => {
+test('lê cada etapa com tipo, selos, local e detalhes', () => {
   const { apresentacao, itens } = lerFormacao(md);
   assert.equal(apresentacao, 'Do começo ao agora.');
   assert.deepEqual(itens[0], {
-    tipo: 'Graduação', nome: 'Sistemas de Informação', periodo: '2020 – 2023', selo: 'Interrompido', atual: false,
+    tipo: 'Graduação', nome: 'Sistemas de Informação', periodo: '2020 – 2023', selos: ['Interrompido'], atual: false,
     local: 'Universidade X', descricao: 'Uma frase solta.', disciplinas: [], cargas: [], papel: undefined,
   });
   assert.equal(itens[1].atual, true);
-  assert.equal(itens[1].selo, 'Cursando');
+  assert.deepEqual(itens[1].selos, ['Cursando']);
   assert.equal(itens[1].local, 'Centro Y · início em janeiro de 2024, previsão de conclusão em dezembro de 2027');
   assert.deepEqual(itens[1].disciplinas, ['Dados', 'IA']);
   assert.deepEqual(itens[2], {
-    tipo: 'Pesquisa e extensão', nome: 'Projeto Z', periodo: '2º sem. 2025', selo: 'Em grupo', atual: false,
+    tipo: 'Pesquisa e extensão', nome: 'Projeto Z', periodo: '2º sem. 2025', selos: ['Concluído', 'Em grupo'], atual: false,
     local: 'Laboratório W', descricao: 'Projeto de extensão, um aplicativo.', disciplinas: [],
     cargas: ['80 horas de extensão', '40 horas de pesquisa'], papel: 'Estudante pesquisador',
   });
@@ -59,6 +60,6 @@ test('a formação real segue a ordem do tempo e tem apresentação', () => {
   const { apresentacao, itens } = lerFormacao(readFileSync('conteudo/formacao.md', 'utf8'));
   assert.ok(apresentacao);
   assert.deepEqual(itens.map((i) => i.periodo), ['2020 – 2023', '2024 – 2027', '2º sem. 2025']);
-  assert.deepEqual(itens.map((i) => i.selo), ['Interrompido', 'Cursando', 'Em grupo']);
+  assert.deepEqual(itens.map((i) => i.selos), [['Interrompido'], ['Cursando'], ['Concluído', 'Em grupo']]);
   assert.equal(itens.filter((i) => i.atual).length, 1);
 });

@@ -6,7 +6,7 @@ import { lerFormacao } from '../lib/formacao.ts';
 
 const { apresentacao, itens } = lerFormacao(formacaoMd);
 
-// "Em grupo" → "em-grupo", para a cor do selo.
+// "Em grupo" → "em-grupo", "Concluído" → "concluido": a classe que dá a cor do selo.
 const classe = (texto: string) =>
   texto
     .toLowerCase()
@@ -39,7 +39,13 @@ const separarCarga = (carga: string) => carga.match(/^(\d+\s+horas?)\s+(.*)$/)?.
             <div class="corpo">
               <div class="cabeca">
                 <h3>{etapa.nome}</h3>
-                {etapa.selo && <span class:list={['selo', classe(etapa.selo)]}>{etapa.selo}</span>}
+                {etapa.selos.length > 0 && (
+                  <span class="selos">
+                    {etapa.selos.map((selo) => (
+                      <span class:list={['selo', classe(selo)]}>{selo}</span>
+                    ))}
+                  </span>
+                )}
               </div>
               {etapa.local && <p class="local">{etapa.local}</p>}
               {etapa.descricao && <p class="descricao">{etapa.descricao}</p>}
@@ -162,7 +168,7 @@ const separarCarga = (carga: string) => carga.match(/^(\d+\s+horas?)\s+(.*)$/)?.
     background: var(--faixa);
   }
 
-  /* A etapa em andamento tem o ponto cheio; pesquisa e extensão, o violeta dos projetos em grupo. */
+  /* A etapa em andamento tem o ponto cheio com um halo; pesquisa e extensão, o ponto cheio no violeta dos projetos em grupo. */
   .atual .ponto {
     background: var(--acao);
     box-shadow: 0 0 0 5px color-mix(in srgb, var(--acao) 20%, transparent);
@@ -170,6 +176,7 @@ const separarCarga = (carga: string) => carga.match(/^(\d+\s+horas?)\s+(.*)$/)?.
 
   .extensao .ponto {
     border-color: var(--grupo);
+    background: var(--grupo);
   }
 
   .corpo {
@@ -195,6 +202,12 @@ const separarCarga = (carga: string) => carga.match(/^(\d+\s+horas?)\s+(.*)$/)?.
     line-height: 1.2;
   }
 
+  .selos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
   .selo {
     padding: 0.1875rem 0.625rem;
     border-radius: 999px;
@@ -212,6 +225,12 @@ const separarCarga = (carga: string) => carga.match(/^(\d+\s+horas?)\s+(.*)$/)?.
     color: #6b4a12;
   }
 
+  /* Verde da situação confirmada no fundo; texto um tom mais escuro (claro) ou mais claro (escuro) para contraste 6,3:1. */
+  .concluido {
+    background: color-mix(in srgb, var(--situacao-confirmada) 14%, var(--faixa));
+    color: #14533a;
+  }
+
   .em-grupo {
     background: color-mix(in srgb, var(--grupo) 14%, var(--faixa));
     color: var(--grupo);
@@ -220,6 +239,10 @@ const separarCarga = (carga: string) => carga.match(/^(\d+\s+horas?)\s+(.*)$/)?.
   :global([data-tema='escuro']) .interrompido {
     background: #3a3020;
     color: #e8c98a;
+  }
+
+  :global([data-tema='escuro']) .concluido {
+    color: #8fd6ae;
   }
 
   .local {

@@ -1,7 +1,7 @@
 # Formação
 A ordem aqui é a ordem no site: da mais antiga para a mais recente, como uma linha do tempo.
 Uma linha sem "- " na frente aparece como frase embaixo dos campos.
-"Apresentação" é a frase ao lado do título da seção. Período aceita "2020 a 2023" ou "segundo semestre de 2025"; com "Início" e "Previsão de conclusão", o site mostra os dois anos.
+"Apresentação" é a frase ao lado do título da seção. "Situação" vira um selo (interrompido, cursando, concluído); "Contexto: projeto em grupo" acrescenta o selo "Em grupo". Período aceita "2020 a 2023" ou "segundo semestre de 2025"; com "Início" e "Previsão de conclusão", o site mostra os dois anos.
 - Apresentação: Da graduação interrompida na UFU ao curso atual no IBMR, com pesquisa e extensão no meio do caminho.
 
 ## Sistemas de Informação
@@ -22,9 +22,10 @@ Participação em iniciação científica sobre inventário da fauna de uma faze
 - Disciplinas em destaque: Análise de dados e big data; Inteligência artificial; Modelagem de software; Programação de soluções computacionais
 
 ## Pesquisa e extensão: Ânima Social
-- O que é: projeto de iniciação científica e extensão, um aplicativo de troca e doação
+- O que é: projeto de iniciação científica e extensão, feito por uma squad de estudantes de vários cursos. O foco é um app mobile para os estudantes trocarem e doarem materiais didáticos: cada um cadastra seus itens, explora os dos colegas, conversa pelo chat e escolhe o campus para a troca
 - Onde: laboratório MediaLab, IBMR Barra (Ânima Hub)
+- Situação: concluído
 - Período: segundo semestre de 2025
 - Carga horária: 80 horas de extensão e 40 horas de pesquisa
 - Contexto: projeto em grupo
-- Meu papel: estudante pesquisador
+- Meu papel: estudante pesquisador na equipe de desenvolvimento do app mobile

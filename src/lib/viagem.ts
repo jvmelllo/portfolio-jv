@@ -1,4 +1,4 @@
-// A conta da Calculadora de gasto veicular, igual à do app (combustivel.py e pedagio.py do repositório).
+// A conta da Calculadora de Gasto Veicular, igual à do app (combustivel.py e pedagio.py do repositório).
 // Roda na geração do site, para o valor inicial, e no navegador, a cada mudança.
 
 export type Percurso = 'cidade' | 'estrada' | 'misto';

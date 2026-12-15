@@ -7,7 +7,8 @@ export interface Etapa {
   tipo: string;
   nome: string;
   periodo: string;
-  selo?: string;
+  /** Situação (Interrompido, Cursando, Concluído...) e, se for projeto em grupo, "Em grupo". */
+  selos: string[];
   /** A etapa que está em andamento ganha o ponto cheio na linha do tempo. */
   atual: boolean;
   local?: string;
@@ -59,7 +60,9 @@ export function lerFormacao(markdown: string) {
         tipo,
         nome,
         periodo: escreverPeriodo(campos),
-        selo: situacao ? maiuscula(situacao) : /em grupo/i.test(campos.Contexto ?? '') ? 'Em grupo' : undefined,
+        selos: [situacao && maiuscula(situacao), /em grupo/i.test(campos.Contexto ?? '') && 'Em grupo'].filter(
+          (selo): selo is string => Boolean(selo),
+        ),
         atual: /^cursando$/i.test(situacao ?? ''),
         local: escreverLocal(campos),
         descricao: descricao && comPonto(maiuscula(descricao)),
