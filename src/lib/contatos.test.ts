@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lerSecoes, acharSecao } from './conteudo.ts';
-import { formatarTelefone, linkWhatsApp, nomeDeUsuario } from './contatos.ts';
+import { enderecoLegivel, formatarTelefone, linkWhatsApp, nomeDeUsuario } from './contatos.ts';
 
 test('escreve o celular com DDD no formato brasileiro', () => {
   assert.equal(formatarTelefone('21992495450'), '(21) 99249-5450');
@@ -37,4 +37,13 @@ test('o WhatsApp real do perfil está em um formato que o site entende', () => {
   const contatos = acharSecao(lerSecoes(readFileSync('conteudo/perfil.md', 'utf8')), 'Contatos').campos;
   assert.ok(contatos.WhatsApp, 'falta "- WhatsApp:" em conteudo/perfil.md');
   assert.match(formatarTelefone(contatos.WhatsApp), /^\(\d{2}\) 9?\d{4}-\d{4}$/);
+});
+
+test('escreve o endereço do perfil sem https, www, barra final nem códigos de acento', () => {
+  assert.equal(
+    enderecoLegivel('https://www.linkedin.com/in/jo%C3%A3o-vitor-mello-689940213/'),
+    'linkedin.com/in/joão-vitor-mello-689940213',
+  );
+  assert.equal(enderecoLegivel('https://github.com/jvmelllo'), 'github.com/jvmelllo');
+  assert.equal(enderecoLegivel('isto não é um endereço'), 'isto não é um endereço');
 });

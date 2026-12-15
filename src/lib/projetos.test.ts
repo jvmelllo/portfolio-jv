@@ -74,6 +74,32 @@ test('avisa quando o projeto tem imagem e gráfico ao mesmo tempo', () => {
   );
 });
 
+test('o card mostra área, selos e as três primeiras ferramentas', () => {
+  const p = projeto('- Pergunta: Quanto?\n- Área: Análise de dados\n- Tecnologias: Python, pandas, SciPy, Streamlit\n- Demo: https://a.app/');
+  assert.equal(p.area, 'Análise de dados');
+  assert.deepEqual(p.selos, ['Demo online']);
+  assert.deepEqual(p.ferramentasCurtas, ['Python', 'pandas', 'SciPy']);
+  assert.equal(p.emGrupo, false);
+});
+
+test('projeto em grupo sem demonstração leva os selos "Em grupo" e "Só código"', () => {
+  const p = projeto('- Contexto: projeto em grupo da faculdade\n- Repositório: https://github.com/a');
+  assert.equal(p.emGrupo, true);
+  assert.deepEqual(p.selos, ['Em grupo', 'Só código']);
+  const jogo = projeto('- Contexto: projeto em grupo\n- Jogar: https://itch.io/a\n- Repositório: https://github.com/a');
+  assert.deepEqual(jogo.selos, ['Em grupo', 'Jogar no navegador']);
+});
+
+test('lê as barras do card com o valor e o tamanho relativo ao maior', () => {
+  const { barras } = projeto('- Barras do card: Diferença média: 13,7%; No mesmo cargo: 6,3%');
+  assert.deepEqual(barras, [
+    { rotulo: 'Diferença média', valor: '13,7%', tamanho: 100 },
+    { rotulo: 'No mesmo cargo', valor: '6,3%', tamanho: (6.3 / 13.7) * 100 },
+  ]);
+  assert.deepEqual(projeto('- Resumo: um jogo').barras, []);
+  assert.throws(() => projeto('- Barras do card: Diferença: muita', '## 1. Painel'), /Painel.*Barras do card/);
+});
+
 test('os projetos reais estão completos e as imagens existem', () => {
   const projetos = lerProjetos(readFileSync('conteudo/projetos.md', 'utf8'));
   assert.deepEqual(projetos.map((p) => [p.nome, p.principal]), [
@@ -85,6 +111,8 @@ test('os projetos reais estão completos e as imagens existem', () => {
   ]);
   for (const p of projetos) {
     assert.ok(p.links.length > 0, `${p.nome} sem link`);
+    assert.ok(p.area, `${p.nome}: preencha "Área", que aparece no card`);
+    assert.ok(p.barras.length > 0 || p.grafico || p.imagem, `${p.nome}: o card precisa de uma prévia`);
     if (p.imagem) assert.ok(existsSync(`conteudo/arquivos/projetos/${p.imagem.arquivo}`), `falta ${p.imagem.arquivo}`);
   }
   // Controle Financeiro e Calculadora listam o que o app faz, no fim do bloco.

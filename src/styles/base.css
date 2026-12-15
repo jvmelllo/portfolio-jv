@@ -9,6 +9,14 @@
   --linha: #D3E2D8;
   --faixa: #E3EFE6;
   --linha-faixa: #C3D8C9;
+  /* Cards de projeto: fundo do card, fundo da prévia e a cor dos projetos em grupo. */
+  --cartao: #FFFFFF;
+  --previa: #E3EFE6;
+  --grupo: #5B3FA8;
+  /* Situações da simulação da clínica (também na prévia do card). */
+  --situacao-confirmada: #186B42;
+  --situacao-pendente: #855600;
+  --situacao-enviada: #5B3FA8;
   --bloco-escuro: #14533A;
   --homens: #1B8A55;
   --mulheres: #7A5BC7;
@@ -37,6 +45,12 @@
   --linha: #274536;
   --faixa: #173026;
   --linha-faixa: #2E5141;
+  --cartao: #173026;
+  --previa: #10241B;
+  --grupo: #B9A2F0;
+  --situacao-confirmada: #5CC78F;
+  --situacao-pendente: #E8B44C;
+  --situacao-enviada: #B9A2F0;
   --bloco-escuro: #1A4A35;
   --homens: #2FA56A;
   --mulheres: #9B82E8;

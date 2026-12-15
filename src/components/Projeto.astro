@@ -1,4 +1,6 @@
 ---
+// Janela (dialog) com o projeto completo. Abre pelo card (CartaoProjeto) e fecha no X, no Esc ou clicando fora.
+// À esquerda vão a resposta, a ficha, os links e o que o app faz; à direita, a parte interativa ou a imagem.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { Projeto } from '../lib/projetos.ts';
@@ -8,7 +10,12 @@ import GraficoSalarios from './GraficoSalarios.astro';
 import PainelFinanceiro from './PainelFinanceiro.astro';
 import SimulacaoClinica from './SimulacaoClinica.astro';
 
-const { nome, principal, pergunta, resposta, resumo, detalhes, links, imagem, grafico, funcionalidades } = Astro.props as Projeto;
+interface Props extends Projeto {
+  janela: string;
+}
+
+const { janela, nome, area, selos, pergunta, resposta, resumo, detalhes, links, imagem, grafico, funcionalidades } =
+  Astro.props;
 
 // Só a pasta projetos/: tudo que este caminho alcança é publicado, mesmo sem uso na página.
 const arquivos = import.meta.glob<{ default: ImageMetadata }>('/conteudo/arquivos/projetos/*.{png,jpg,jpeg,webp}');
@@ -21,6 +28,7 @@ async function abrirImagem(arquivo: string) {
 
 const foto = imagem && (await abrirImagem(imagem.arquivo));
 const observacoes = links.flatMap((link) => link.observacao ?? []);
+const rotulo = [area, ...selos].filter(Boolean).join(' · ');
 
 // "Termo: descrição" vira o termo em negrito e a descrição ao lado.
 const itens = funcionalidades.map((item) => {
@@ -28,114 +36,183 @@ const itens = funcionalidades.map((item) => {
   return resto.length > 0 ? { termo, descricao: resto.join(': ') } : { termo: '', descricao: item };
 });
 const temVisual = Boolean(grafico || foto);
-// O painel financeiro é bem mais alto que o texto ao lado: a lista do que o app faz sobe para a coluna
-// da esquerda e ocupa esse espaço. Nos outros projetos ela fica no fim do bloco, na largura toda.
-const listaAoLado = grafico === 'financeiro' && funcionalidades.length > 0;
 ---
 
-<article class:list={[principal ? 'bloco' : 'menor', { 'lista-ao-lado': listaAoLado }]}>
-  <div class="conteiner">
-    <div class="texto" data-anim>
-      <h3>{pergunta ?? nome}</h3>
-      {pergunta && <p class="nome">{nome}</p>}
-      <p>{resposta ?? resumo}</p>
-    </div>
-    {
-      temVisual && (
-        <div class="visual" data-anim>
-          {grafico && (
-            <div class="grafico-projeto">
-              {grafico === 'salarios' && <GraficoSalarios />}
-              {grafico === 'financeiro' && <PainelFinanceiro />}
-              {grafico === 'calculadora' && <CalculadoraViagem />}
-              {grafico === 'clinica' && <SimulacaoClinica />}
-            </div>
-          )}
-          {foto && imagem && (
-            <figure>
-              <a href={foto.src} aria-label={`Ampliar imagem. ${imagem.descricao}`}>
-                <Image
-                  src={foto}
-                  alt={imagem.descricao}
-                  widths={[360, 540, 720, 1000, foto.width]}
-                  sizes="(min-width: 60rem) 30rem, calc(100vw - 2rem)"
-                  quality={85}
-                />
+<dialog id={janela} class="modal" aria-labelledby={`${janela}-titulo`}>
+  <div class="janela">
+    <header class="topo">
+      <div>
+        <p class="rotulo">{rotulo}</p>
+        <h3 id={`${janela}-titulo`}>{pergunta ?? nome}</h3>
+        {pergunta && <p class="nome">{nome}</p>}
+      </div>
+      <button type="button" class="fechar" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </header>
+
+    <div class="corpo">
+      <p class="resposta">{resposta ?? resumo}</p>
+
+      {
+        temVisual && (
+          <div class="visual">
+            {grafico && (
+              <div class="grafico-projeto">
+                {grafico === 'salarios' && <GraficoSalarios />}
+                {grafico === 'financeiro' && <PainelFinanceiro />}
+                {grafico === 'calculadora' && <CalculadoraViagem />}
+                {grafico === 'clinica' && <SimulacaoClinica />}
+              </div>
+            )}
+            {foto && imagem && (
+              <figure>
+                <a href={foto.src} aria-label={`Ampliar imagem. ${imagem.descricao}`}>
+                  <Image
+                    src={foto}
+                    alt={imagem.descricao}
+                    widths={[360, 540, 720, 1000, foto.width]}
+                    sizes="(min-width: 60rem) 29rem, calc(100vw - 2rem)"
+                    quality={85}
+                  />
+                </a>
+                {imagem.legenda && <figcaption>{imagem.legenda}</figcaption>}
+              </figure>
+            )}
+          </div>
+        )
+      }
+
+      <div class="detalhes">
+        <Ficha itens={detalhes} />
+        <div class="links">
+          {
+            links.map(({ texto, url }, i) => (
+              <a class:list={['botao', { principal: i === 0 }]} href={url} aria-label={`${texto}: ${nome}`}>
+                {texto}
               </a>
-              {imagem.legenda && <figcaption>{imagem.legenda}</figcaption>}
-            </figure>
-          )}
+            ))
+          }
         </div>
-      )
-    }
-    <div class="ficha" data-anim>
-      <Ficha itens={detalhes} />
-      <div class="links">
+        {observacoes.map((observacao) => <p class="observacao">{observacao}</p>)}
         {
-          links.map(({ texto, url }, i) => (
-            <a class:list={['botao', { principal: principal && i === 0 }]} href={url} aria-label={`${texto}: ${nome}`}>
-              {texto}
-            </a>
-          ))
+          itens.length > 0 && (
+            <div class="funcionalidades">
+              <h4>O que o app faz</h4>
+              <ul>
+                {itens.map(({ termo, descricao }) => (
+                  <li>
+                    {termo && <strong>{termo}:</strong>} {descricao}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
         }
       </div>
-      {observacoes.map((observacao) => <p class="observacao">{observacao}</p>)}
     </div>
-    {
-      itens.length > 0 && (
-        <div class="funcionalidades" data-anim>
-          <h4>O que o app faz</h4>
-          <ul>
-            {itens.map(({ termo, descricao }) => (
-              <li>
-                {termo && <strong>{termo}:</strong>} {descricao}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )
-    }
   </div>
-</article>
+</dialog>
 
 <style>
-  .bloco {
+  .modal {
+    width: min(65rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
     background: var(--fundo);
     color: var(--texto);
-    padding-block: 3rem;
+    box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+    overflow: auto;
+    overscroll-behavior: contain;
   }
 
-  .menor {
-    padding-block: 2.5rem;
+  .modal::backdrop {
+    background: rgb(6 24 17 / 0.72);
   }
 
-  .conteiner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+  /* Topo verde, preso no alto enquanto o conteúdo rola, para o X ficar sempre à mão. */
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
     gap: 1.5rem;
+    padding: 1.5rem 1.25rem 1.375rem;
+    background: var(--bloco-escuro);
+    color: #f4f9f1;
   }
 
-  .bloco h3 {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-  }
-
-  .nome {
-    margin-top: 0.75rem;
+  .rotulo {
+    color: #c9e3d2;
+    font-size: 0.875rem;
     font-weight: 600;
   }
 
-  .nome + p,
-  h3 + p:not(.nome) {
-    margin-top: 0.5rem;
+  h3 {
+    margin: 0.5rem 0 0.375rem;
+    font-size: clamp(1.5rem, 4.5vw, 2.125rem);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .nome {
+    color: #e6f5ec;
+    font-size: 1.0625rem;
+  }
+
+  .fechar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.12);
+    color: #f4f9f1;
+    cursor: pointer;
+  }
+
+  .fechar:hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+
+  .fechar:focus-visible {
+    outline-color: #f4f9f1;
+  }
+
+  .fechar svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .corpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem 1.25rem 2rem;
+  }
+
+  .resposta {
+    font-size: 1.125rem;
+    line-height: 1.5;
   }
 
   .links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
   }
 
   .observacao,
@@ -146,26 +223,43 @@ const listaAoLado = grafico === 'financeiro' && funcionalidades.length > 0;
     line-height: 1.45;
   }
 
-  .visual {
-    max-width: 38rem;
-  }
-
   figure {
     margin: 0;
   }
 
-  /* Lista do que o app faz: no fim do bloco, ocupando a largura toda. */
+  figure a {
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--linha);
+    border-radius: 6px;
+  }
+
+  /* O painel claro onde ficam as partes do app desenhadas pelo site. */
+  .grafico-projeto {
+    padding: 0.75rem;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    background: var(--faixa);
+    --fundo: var(--faixa);
+  }
+
   .funcionalidades {
-    margin-top: 0.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid color-mix(in srgb, var(--texto) 22%, transparent);
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linha);
   }
 
   h4 {
     margin: 0;
     font-size: 1.0625rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
   }
 
   ul {
@@ -200,44 +294,40 @@ const listaAoLado = grafico === 'financeiro' && funcionalidades.length > 0;
     font-weight: 600;
   }
 
-  /* O gráfico vai num painel claro: no bloco verde, o verde e o violeta dos pontos não teriam contraste.
-     As cores da página voltam aqui dentro, para o gráfico ficar como foi aprovado nos dois temas. */
-  .grafico-projeto {
-    max-width: 34.5rem;
-    padding: 0.75rem;
-    border: 1px solid var(--pagina-linha);
-    border-radius: 6px;
-    background: var(--faixa);
-    color: var(--pagina-texto);
-    --fundo: var(--faixa);
-    --texto: var(--pagina-texto);
-    --texto-2: var(--pagina-texto-2);
-    --acao: var(--pagina-acao);
-    --linha: var(--pagina-linha);
-    --sobre-acao: var(--pagina-sobre-acao);
-  }
-
-  figure a {
-    display: block;
-    overflow: hidden;
-    border-radius: 6px;
-  }
-
-  img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--linha);
-    border-radius: 6px;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
+    .modal[open] {
+      animation: surge 0.2s ease-out;
+    }
+
     img {
       transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
 
     figure a:hover img {
       transform: scale(1.04);
+    }
+
+    @keyframes surge {
+      from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+      }
+
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+
+  /* No celular a janela ocupa a tela toda. */
+  @media (max-width: 39.99rem) {
+    .modal {
+      width: 100%;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      border-radius: 0;
     }
   }
 
@@ -247,60 +337,31 @@ const listaAoLado = grafico === 'financeiro' && funcionalidades.length > 0;
     }
   }
 
+  @media (min-width: 40rem) {
+    .topo {
+      padding: 2rem 2rem 1.75rem;
+    }
+
+    .corpo {
+      padding: 2rem 2rem 2.25rem;
+    }
+  }
+
+  /* Computador: texto à esquerda e a parte do app à direita, ocupando a altura dos dois blocos. */
   @media (min-width: 60rem) {
-    .bloco {
-      padding-block: 4.5rem;
-    }
-
-    /* Texto e ficha ficam empilhados à esquerda, e a imagem ocupa a altura dos dois. */
-    .conteiner {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    .corpo {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
       grid-template-rows: auto 1fr;
-      gap: 1.25rem 3.5rem;
+      gap: 1.25rem 2rem;
     }
 
-    .texto,
-    .ficha {
+    .resposta,
+    .detalhes {
       grid-column: 1;
     }
 
     .visual {
       grid-area: 1 / 2 / span 2;
-      align-self: center;
-    }
-
-    .menor .visual {
-      align-self: start;
-    }
-
-    .funcionalidades {
-      grid-column: 1 / -1;
-      margin-top: 1.5rem;
-    }
-
-    .funcionalidades ul {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1rem 2.5rem;
-    }
-
-    /* Lista na coluna da esquerda, embaixo da ficha, ao lado do painel. */
-    .lista-ao-lado .conteiner {
-      grid-template-rows: auto auto 1fr;
-    }
-
-    .lista-ao-lado .visual {
-      grid-area: 1 / 2 / span 3;
-      align-self: start;
-    }
-
-    .lista-ao-lado .funcionalidades {
-      grid-column: 1;
-      margin-top: 1rem;
-    }
-
-    .lista-ao-lado .funcionalidades ul {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0.75rem;
     }
   }
 </style>

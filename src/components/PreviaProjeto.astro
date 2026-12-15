@@ -1,0 +1,249 @@
+---
+// Prévia que abre o card de um projeto: um pedaço do resultado, tirado dos mesmos dados da janela do projeto.
+// Ordem: "Barras do card" de projetos.md; senão a parte do app (Gráfico); senão a imagem.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import calculadora from '../dados/calculadora.json';
+import financeiro from '../dados/controle-financeiro.json';
+import { aplicarVacina, novoEstado } from '../lib/clinica.ts';
+import { nomeDoMes } from '../lib/financeiro.ts';
+import { dinheiro, numero } from '../lib/formato.ts';
+import type { Projeto } from '../lib/projetos.ts';
+import { calcularViagem, consumoDoPercurso } from '../lib/viagem.ts';
+
+const { nome, barras, grafico, imagem } = Astro.props as Projeto;
+const tipo = barras.length > 0 ? 'barras' : grafico && grafico !== 'salarios' ? grafico : imagem ? 'imagem' : undefined;
+
+// Controle Financeiro: entradas e saídas dos seis meses, na mesma escala.
+const maior = Math.max(...financeiro.meses.flatMap((m) => [m.entradas, m.saidas]));
+const altura = (valor: number) => `${Math.max((valor / maior) * 100, 4)}%`;
+
+// Calculadora: o resultado inicial da própria calculadora.
+const viagem = calcularViagem({
+  km: calculadora.distanciaPadrao,
+  consumo: consumoDoPercurso(calculadora.veiculo, 'misto'),
+  preco: calculadora.precoPadrao,
+  idaEVolta: false,
+});
+
+// Clínica: três vacinas da simulação, com o governo no ar, fora do ar e lento.
+let estado = aplicarVacina(novoEstado());
+estado = aplicarVacina({ ...estado, modo: 'fora' });
+estado = aplicarVacina({ ...estado, modo: 'lento' });
+const NOMES = { CONFIRMADA: 'Confirmada', PENDENTE: 'Pendente', ENVIADA: 'Enviada', FALHA: 'Falha' };
+
+const arquivos = import.meta.glob<{ default: ImageMetadata }>('/conteudo/arquivos/projetos/*.{png,jpg,jpeg,webp}');
+const foto = tipo === 'imagem' && imagem ? (await arquivos[`/conteudo/arquivos/projetos/${imagem.arquivo}`]?.())?.default : undefined;
+if (tipo === 'imagem' && !foto) throw new Error(`${nome}: não achei a imagem do card.`);
+---
+
+{
+  tipo === 'barras' && (
+    <div class="barras">
+      {barras.map((barra, i) => (
+        <div>
+          <p>
+            <span>{barra.rotulo}</span>
+            <strong>{barra.valor}</strong>
+          </p>
+          <span class="trilho">
+            <span class:list={[i === 0 ? 'primeira' : 'outra']} style={`width: ${barra.tamanho}%`} />
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+{
+  tipo === 'financeiro' && (
+    <div class="colunas">
+      {financeiro.meses.map((m) => (
+        <div>
+          <span class="par">
+            <span class="entrada-mes" style={`height: ${altura(m.entradas)}`} />
+            <span class="saida-mes" style={`height: ${altura(m.saidas)}`} />
+          </span>
+          <span class="mes">{nomeDoMes(m.mes, true)}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+{
+  tipo === 'calculadora' && (
+    <div class="viagem">
+      <span>
+        {numero(calculadora.distanciaPadrao, 0)} km · percurso misto · {dinheiro(calculadora.precoPadrao)} o litro
+      </span>
+      <strong>{dinheiro(viagem.total)}</strong>
+      <span>
+        {numero(viagem.litros, 2)} litros · {dinheiro(viagem.porKm)} por km
+      </span>
+    </div>
+  )
+}
+
+{
+  tipo === 'clinica' && (
+    <ul class="vacinas">
+      {estado.comunicacoes.map((c) => (
+        <li class={c.situacao.toLowerCase()}>
+          <span>
+            Vacina {c.vacina} · {c.animal}
+          </span>
+          <strong>{NOMES[c.situacao]}</strong>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+{tipo === 'imagem' && foto && <Image class="foto" src={foto} alt="" widths={[300, 500]} sizes="(min-width: 40rem) 16rem, 100vw" quality={80} />}
+
+<style>
+  /* Todas as prévias são decorativas: o card esconde esta área do leitor de tela, e a janela do projeto tem tudo. */
+  .barras {
+    display: grid;
+    gap: 0.875rem;
+    width: 100%;
+  }
+
+  .barras p {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0 0 0.3125rem;
+    max-width: none;
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+  }
+
+  .barras strong {
+    color: var(--texto);
+  }
+
+  .trilho {
+    display: block;
+    height: 0.625rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--linha-faixa);
+  }
+
+  .trilho > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  .primeira {
+    background: var(--mulheres);
+  }
+
+  .outra {
+    background: var(--homens);
+  }
+
+  .colunas {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+  }
+
+  .colunas > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .par {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .par span {
+    width: min(0.625rem, 35%);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .entrada-mes {
+    background: var(--homens);
+  }
+
+  .saida-mes {
+    background: var(--mulheres);
+  }
+
+  .mes {
+    color: var(--texto-2);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .viagem {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--texto-2);
+    font-size: 0.875rem;
+  }
+
+  .viagem strong {
+    color: var(--texto);
+    font-size: clamp(2.25rem, 9vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .vacinas {
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vacinas li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.625rem;
+    border-left: 4px solid;
+    border-radius: 6px;
+    background: var(--cartao);
+    font-size: 0.8125rem;
+  }
+
+  .vacinas span {
+    color: var(--texto);
+    font-weight: 600;
+  }
+
+  .confirmada {
+    color: var(--situacao-confirmada);
+  }
+
+  .pendente {
+    color: var(--situacao-pendente);
+  }
+
+  .enviada {
+    color: var(--situacao-enviada);
+  }
+
+  .foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

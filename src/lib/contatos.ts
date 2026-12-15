@@ -37,3 +37,14 @@ export function nomeDeUsuario(endereco: string): string | undefined {
     return undefined;
   }
 }
+
+/** https://www.linkedin.com/in/jo%C3%A3o-x/ → linkedin.com/in/joão-x, para ler e copiar. */
+export function enderecoLegivel(endereco: string): string {
+  try {
+    const url = new URL(endereco);
+    const caminho = decodeURIComponent(url.pathname).replace(/\/+$/, '');
+    return `${url.hostname.replace(/^www\./, '')}${caminho}`;
+  } catch {
+    return endereco;
+  }
+}

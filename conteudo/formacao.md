@@ -1,6 +1,8 @@
 # Formação
 A ordem aqui é a ordem no site: da mais antiga para a mais recente, como uma linha do tempo.
 Uma linha sem "- " na frente aparece como frase embaixo dos campos.
+"Apresentação" é a frase ao lado do título da seção. Período aceita "2020 a 2023" ou "segundo semestre de 2025"; com "Início" e "Previsão de conclusão", o site mostra os dois anos.
+- Apresentação: Da graduação interrompida na UFU ao curso atual no IBMR, com pesquisa e extensão no meio do caminho.
 
 ## Sistemas de Informação
 - Instituição: Universidade Federal de Uberlândia (UFU)

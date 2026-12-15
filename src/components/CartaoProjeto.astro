@@ -1,0 +1,161 @@
+---
+// Card de um projeto na grade. O botão do título cobre o card todo e abre a janela com o projeto completo.
+import type { Projeto } from '../lib/projetos.ts';
+import PreviaProjeto from './PreviaProjeto.astro';
+
+interface Props extends Projeto {
+  janela: string;
+}
+
+const projeto = Astro.props;
+const { janela, principal, pergunta, nome, area, selos, emGrupo, resumo, ferramentasCurtas } = projeto;
+const rotulo = [area, ...selos].filter(Boolean).join(' · ');
+---
+
+<article class:list={['cartao', principal ? 'principal' : 'menor']}>
+  <div class="previa" aria-hidden="true">
+    <PreviaProjeto {...projeto} />
+  </div>
+  <div class="corpo">
+    <p class:list={['rotulo', { grupo: emGrupo }]}>{rotulo}</p>
+    <h3>
+      <button type="button" class="abrir" data-abre={janela} aria-haspopup="dialog">{pergunta ?? nome}</button>
+    </h3>
+    {
+      principal ? (
+        <p class="sub">
+          {nome} · {ferramentasCurtas.join(', ')}
+        </p>
+      ) : (
+        <>
+          <p class="resumo">{resumo}</p>
+          <p class="sub">{ferramentasCurtas.join(', ')}</p>
+        </>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  /* A animação de entrada fica no invólucro (Projetos.astro), porque ela e o hover daqui mexem em transform. */
+  .cartao {
+    position: relative;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    background: var(--cartao);
+  }
+
+  .cartao:hover {
+    border-color: var(--acao);
+  }
+
+  .previa {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 9.375rem;
+    box-sizing: border-box;
+    padding: 1.25rem 1.375rem;
+    background: var(--previa);
+  }
+
+  .corpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 1.5rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .rotulo {
+    color: var(--acao);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .rotulo.grupo {
+    color: var(--grupo);
+  }
+
+  h3 {
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 1.18;
+  }
+
+  /* O botão ocupa o título, e a camada ::after estica o clique para o card inteiro. */
+  .abrir {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .abrir::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+  }
+
+  .abrir:focus-visible {
+    outline: none;
+  }
+
+  .abrir:focus-visible::after {
+    outline: 3px solid var(--acao);
+    outline-offset: -3px;
+  }
+
+  .resumo {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .sub {
+    color: var(--texto-2);
+    font-size: 0.9375rem;
+  }
+
+  .menor .sub {
+    margin-top: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cartao {
+      transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .cartao:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* Os projetos em grupo ficam deitados: prévia à esquerda, texto à direita. */
+  @media (min-width: 40rem) {
+    .menor {
+      flex-direction: row;
+    }
+
+    .menor .previa {
+      flex: none;
+      width: 15.625rem;
+      min-height: 12rem;
+    }
+  }
+</style>

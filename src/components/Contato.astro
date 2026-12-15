@@ -1,5 +1,5 @@
 ---
-import { formatarTelefone, linkWhatsApp, nomeDeUsuario } from '../lib/contatos.ts';
+import { enderecoLegivel, formatarTelefone, linkWhatsApp, nomeDeUsuario } from '../lib/contatos.ts';
 
 interface Props {
   contatos: Record<string, string>;
@@ -10,10 +10,13 @@ const email = contatos['E-mail profissional'];
 const whatsapp = contatos.WhatsApp;
 
 // Contato sem endereço em conteudo/perfil.md não vira caixa.
-const caixas: { rotulo: string; valor: string; href: string }[] = [];
+const caixas: { rotulo: string; valor: string; href: string; longo?: boolean }[] = [];
 if (email) caixas.push({ rotulo: 'E-mail', valor: email, href: `mailto:${email}` });
 if (whatsapp) caixas.push({ rotulo: 'WhatsApp', valor: formatarTelefone(whatsapp), href: linkWhatsApp(whatsapp) });
-if (contatos.LinkedIn) caixas.push({ rotulo: 'LinkedIn', valor: 'Ver perfil', href: contatos.LinkedIn });
+// O LinkedIn pede login para abrir o perfil, então o endereço fica escrito, para ler e copiar.
+if (contatos.LinkedIn) {
+  caixas.push({ rotulo: 'LinkedIn', valor: enderecoLegivel(contatos.LinkedIn), href: contatos.LinkedIn, longo: true });
+}
 if (contatos.GitHub) {
   caixas.push({ rotulo: 'GitHub', valor: nomeDeUsuario(contatos.GitHub) ?? 'Ver perfil', href: contatos.GitHub });
 }
@@ -24,11 +27,21 @@ if (contatos.GitHub) {
     <h2 id="titulo-contato" data-anim>Contato</h2>
     <ul>
       {
-        caixas.map(({ rotulo, valor, href }) => (
+        caixas.map(({ rotulo, valor, href, longo }) => (
           <li data-anim>
             <a href={href}>
               <span class="rotulo">{rotulo}</span>
-              <span class="valor">{valor}</span>
+              <span class:list={['valor', { longo }]}>
+                {longo ? (
+                  <>
+                    {valor.slice(0, valor.lastIndexOf('/') + 1)}
+                    <wbr />
+                    <span class="inteiro">{valor.slice(valor.lastIndexOf('/') + 1)}</span>
+                  </>
+                ) : (
+                  valor
+                )}
+              </span>
             </a>
           </li>
         ))
@@ -91,6 +104,20 @@ if (contatos.GitHub) {
     letter-spacing: -0.015em;
     line-height: 1.2;
     overflow-wrap: anywhere;
+  }
+
+  /* Endereço comprido (LinkedIn): letra menor, para caber em até duas linhas. */
+  .valor.longo {
+    font-size: clamp(1rem, 4.2vw, 1.25rem);
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  /* A quebra de linha cai depois de "linkedin.com/in/", e o nome do perfil fica inteiro embaixo. */
+  @media (min-width: 22rem) {
+    .inteiro {
+      white-space: nowrap;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

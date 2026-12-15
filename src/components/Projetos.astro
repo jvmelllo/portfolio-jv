@@ -1,75 +1,111 @@
 ---
+// Grade de cards (CartaoProjeto) e, para cada card, a janela com o projeto completo (Projeto).
+// Os principais (com "Pergunta") vêm primeiro, três por linha; os em grupo vêm deitados, dois por linha.
 import projetosMd from '../../conteudo/projetos.md?raw';
 import { lerProjetos } from '../lib/projetos.ts';
+import CartaoProjeto from './CartaoProjeto.astro';
 import Projeto from './Projeto.astro';
 
-const projetos = lerProjetos(projetosMd);
-const principais = projetos.filter((p) => p.principal);
-const menores = projetos.filter((p) => !p.principal);
+const projetos = lerProjetos(projetosMd).map((projeto, i) => ({ ...projeto, janela: `projeto-${i + 1}` }));
+const ordem = [...projetos.filter((p) => p.principal), ...projetos.filter((p) => !p.principal)];
 ---
 
-<section id="projetos" aria-labelledby="titulo-projetos">
-  <h2 id="titulo-projetos" class="conteiner" data-anim>Projetos</h2>
-  <div class="principais">
-    {principais.map((projeto) => <Projeto {...projeto} />)}
+<section id="projetos" class="conteiner" aria-labelledby="titulo-projetos">
+  <div class="intro" data-anim>
+    <h2 id="titulo-projetos">Projetos</h2>
+    <p>Cada card mostra um pedaço do resultado. Clique para abrir o projeto e mexer na demonstração.</p>
   </div>
-  <div class="menores">
-    {menores.map((projeto) => <Projeto {...projeto} />)}
+
+  <div class="grade">
+    {
+      ordem.map((projeto) => (
+        <div class:list={['item', projeto.principal ? 'principal' : 'menor']} data-anim>
+          <CartaoProjeto {...projeto} />
+        </div>
+      ))
+    }
   </div>
+
+  {ordem.map((projeto) => <Projeto {...projeto} />)}
 </section>
+
+<!-- Sem JavaScript as janelas não abrem; então cada projeto aparece inteiro, abaixo da grade. -->
+<noscript>
+  <style is:inline>
+    dialog.modal { display: block; position: static; width: auto; height: auto; max-height: none; margin: 2rem auto 0; box-shadow: none; }
+    dialog.modal .fechar { display: none; }
+  </style>
+</noscript>
+
+<script>
+  for (const botao of document.querySelectorAll<HTMLButtonElement>('[data-abre]')) {
+    const janela = document.getElementById(botao.dataset.abre ?? '');
+    if (janela instanceof HTMLDialogElement) botao.addEventListener('click', () => janela.showModal());
+  }
+
+  for (const janela of document.querySelectorAll<HTMLDialogElement>('dialog.modal')) {
+    janela.querySelector('.fechar')?.addEventListener('click', () => janela.close());
+    // Clique no fundo escuro fecha. O conteúdo ocupa a janela toda, então só o fundo é a própria janela.
+    janela.addEventListener('click', (evento) => {
+      if (evento.target === janela) janela.close();
+    });
+  }
+</script>
 
 <style>
   section {
-    padding-top: 2rem;
+    padding-block: 3.5rem;
   }
 
-  h2 {
-    margin-bottom: 1.5rem;
+  .intro p {
+    margin-top: 0.75rem;
+    color: var(--texto-2);
+    font-size: 1.125rem;
   }
 
-  /* Três verdes que se alternam. Cada bloco troca as cores, e textos e botões acompanham. */
-  .principais > :global(:nth-child(3n + 1)) {
-    --fundo: var(--bloco-escuro);
-    --texto: #F4F9F1;
-    --texto-2: #C9E3D2;
-    --acao: #F4F9F1;
-    --sobre-acao: #14533A;
-    --linha: var(--bloco-escuro);
+  .grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-top: 2rem;
   }
 
-  .principais > :global(:nth-child(3n + 2)) {
-    --fundo: #CFE8D3;
-    --texto: #10331F;
-    --texto-2: #2C5140;
-    --acao: #14533A;
-    --sobre-acao: #FFFFFF;
-    --linha: #CFE8D3;
+  .item {
+    display: grid;
   }
 
-  .principais > :global(:nth-child(3n + 3)) {
-    --fundo: #1F7A50;
-    --texto: #FFFFFF;
-    --texto-2: #E6F5EC;
-    --acao: #FFFFFF;
-    --sobre-acao: #14533A;
-    --linha: #1F7A50;
+  /* Com uma janela aberta, a página atrás não rola. */
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
   }
 
-  :global([data-tema='escuro']) .principais > :global(:nth-child(3n + 2)) {
-    --fundo: #17362A;
-    --texto: #E6F2EA;
-    --texto-2: #A9C4B5;
-    --acao: #8FD6AE;
-    --sobre-acao: #0B1F16;
-    --linha: #274536;
+  @media (min-width: 40rem) {
+    .grade {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .menor,
+    .principal:nth-child(3) {
+      grid-column: span 2;
+    }
   }
 
-  :global([data-tema='escuro']) .principais > :global(:nth-child(3n + 3)) {
-    --fundo: #236B49;
-    --linha: #236B49;
-  }
+  @media (min-width: 60rem) {
+    section {
+      padding-block: 5rem;
+    }
 
-  .menores {
-    padding-block: 1rem;
+    .grade {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .principal,
+    .principal:nth-child(3) {
+      grid-column: span 2;
+    }
+
+    .menor {
+      grid-column: span 3;
+    }
   }
 </style>
