@@ -13,10 +13,11 @@ principalmente Python para tratar, analisar e apresentar informações, com pain
 - E-mail profissional: mellojoaov@gmail.com
 - LinkedIn: https://www.linkedin.com/in/jo%C3%A3o-vitor-mello-689940213/
 - GitHub: https://github.com/jvmelllo
+- WhatsApp: 21992495450
 - Currículo em PDF: [PREENCHER] (colocar em arquivos/)
 
 ## Habilidades (apague o que não quiser defender numa entrevista)
-- Dados: Power BI, Excel, SQL (MySQL), Python, pandas, NumPy, SciPy, Matplotlib, Plotly, Streamlit
-- Desenvolvimento: Flask, HTML, CSS, JavaScript, C#, Unity
-- Práticas: testes automatizados, Git e GitHub
+- Dados: Power BI, Excel, SQL (MySQL), Python, pandas, NumPy, Streamlit
+- Desenvolvimento: Flask, HTML, CSS, JavaScript, C#
+- Práticas: Testes automatizados, Git e GitHub
 - Outras: [PREENCHER]

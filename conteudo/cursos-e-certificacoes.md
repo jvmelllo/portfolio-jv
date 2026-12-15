@@ -90,6 +90,10 @@ A ordem aqui é a ordem no site.
 - Data: abril de 2026
 - Link: https://learn.microsoft.com/pt-br/users/joovitormello-1964/
 
+## Encerramento
+Frase no fim da seção Certificados.
+- Texto: entre outros conhecimentos
+
 ## Idiomas
 
 ### Inglês (Open English)

@@ -1,0 +1,245 @@
+{
+  "_origem": "Gerado pelo scripts/gerar_dados_demo.py do repositório jvmelllo/controle-financeiro (semente 2026), com a data fixada em 30/11/2026. Valores em centavos. Dados fictícios.",
+  "meses": [
+    {
+      "mes": "2026-06",
+      "entradas": 90500,
+      "saidas": 140630,
+      "gastos": [
+        {
+          "categoria": "Alimentação",
+          "total": 56550
+        },
+        {
+          "categoria": "Compras",
+          "total": 27750
+        },
+        {
+          "categoria": "Lazer",
+          "total": 26800
+        },
+        {
+          "categoria": "Transporte",
+          "total": 17850
+        },
+        {
+          "categoria": "Assinaturas",
+          "total": 11680
+        }
+      ]
+    },
+    {
+      "mes": "2026-07",
+      "entradas": 261500,
+      "saidas": 129680,
+      "gastos": [
+        {
+          "categoria": "Alimentação",
+          "total": 35400
+        },
+        {
+          "categoria": "Compras",
+          "total": 32050
+        },
+        {
+          "categoria": "Transporte",
+          "total": 19300
+        },
+        {
+          "categoria": "Assinaturas",
+          "total": 11680
+        },
+        {
+          "categoria": "Presentes",
+          "total": 10900
+        },
+        {
+          "categoria": "Lazer",
+          "total": 10750
+        },
+        {
+          "categoria": "Estudos",
+          "total": 6850
+        },
+        {
+          "categoria": "Saúde",
+          "total": 2750
+        }
+      ]
+    },
+    {
+      "mes": "2026-08",
+      "entradas": 155500,
+      "saidas": 164980,
+      "gastos": [
+        {
+          "categoria": "Alimentação",
+          "total": 60200
+        },
+        {
+          "categoria": "Lazer",
+          "total": 25750
+        },
+        {
+          "categoria": "Compras",
+          "total": 21100
+        },
+        {
+          "categoria": "Transporte",
+          "total": 15900
+        },
+        {
+          "categoria": "Presentes",
+          "total": 14450
+        },
+        {
+          "categoria": "Estudos",
+          "total": 13500
+        },
+        {
+          "categoria": "Assinaturas",
+          "total": 11680
+        },
+        {
+          "categoria": "Saúde",
+          "total": 2400
+        }
+      ]
+    },
+    {
+      "mes": "2026-09",
+      "entradas": 194500,
+      "saidas": 185780,
+      "gastos": [
+        {
+          "categoria": "Alimentação",
+          "total": 58500
+        },
+        {
+          "categoria": "Compras",
+          "total": 40100
+        },
+        {
+          "categoria": "Estudos",
+          "total": 20650
+        },
+        {
+          "categoria": "Lazer",
+          "total": 19650
+        },
+        {
+          "categoria": "Transporte",
+          "total": 16900
+        },
+        {
+          "categoria": "Presentes",
+          "total": 14000
+        },
+        {
+          "categoria": "Assinaturas",
+          "total": 11680
+        },
+        {
+          "categoria": "Saúde",
+          "total": 4300
+        }
+      ]
+    },
+    {
+      "mes": "2026-10",
+      "entradas": 212500,
+      "saidas": 115080,
+      "gastos": [
+        {
+          "categoria": "Alimentação",
+          "total": 42550
+        },
+        {
+          "categoria": "Lazer",
+          "total": 25800
+        },
+        {
+          "categoria": "Transporte",
+          "total": 14750
+        },
+        {
+          "categoria": "Compras",
+          "total": 14550
+        },
+        {
+          "categoria": "Assinaturas",
+          "total": 11680
+        },
+        {
+          "categoria": "Estudos",
+          "total": 5750
+        }
+      ]
+    },
+    {
+      "mes": "2026-11",
+      "entradas": 110500,
+      "saidas": 151230,
+      "gastos": [
+        {
+          "categoria": "Alimentação",
+          "total": 53900
+        },
+        {
+          "categoria": "Transporte",
+          "total": 24000
+        },
+        {
+          "categoria": "Lazer",
+          "total": 21900
+        },
+        {
+          "categoria": "Compras",
+          "total": 19300
+        },
+        {
+          "categoria": "Presentes",
+          "total": 14350
+        },
+        {
+          "categoria": "Assinaturas",
+          "total": 11680
+        },
+        {
+          "categoria": "Saúde",
+          "total": 6100
+        }
+      ]
+    }
+  ],
+  "orcamento": {
+    "mes": "2026-11",
+    "itens": [
+      {
+        "categoria": "Transporte",
+        "limite": 17000,
+        "gasto": 24000
+      },
+      {
+        "categoria": "Alimentação",
+        "limite": 40000,
+        "gasto": 53900
+      },
+      {
+        "categoria": "Compras",
+        "limite": 19000,
+        "gasto": 19300
+      },
+      {
+        "categoria": "Assinaturas",
+        "limite": 12000,
+        "gasto": 11680
+      },
+      {
+        "categoria": "Lazer",
+        "limite": 23000,
+        "gasto": 21900
+      }
+    ]
+  }
+}

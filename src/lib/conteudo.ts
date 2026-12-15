@@ -54,6 +54,25 @@ export function subsecoes(secoes: Secao[], inicio: string): Secao[] {
   return fim === -1 ? depois : depois.slice(0, fim);
 }
 
+/** Separa "A, B (x, y), C" em itens, sem cortar as vírgulas que estão entre parênteses. */
+export function separarLista(texto: string): string[] {
+  const itens: string[] = [];
+  let atual = '';
+  let aberto = 0;
+  for (const letra of texto) {
+    if (letra === '(') aberto += 1;
+    if (letra === ')') aberto = Math.max(0, aberto - 1);
+    if (letra === ',' && aberto === 0) {
+      itens.push(atual);
+      atual = '';
+    } else {
+      atual += letra;
+    }
+  }
+  itens.push(atual);
+  return itens.map((item) => item.trim()).filter(Boolean);
+}
+
 export function maiuscula(texto: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }

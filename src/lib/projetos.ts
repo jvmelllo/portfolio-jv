@@ -14,6 +14,10 @@ export interface Imagem {
   legenda?: string;
 }
 
+// Gráficos desenhados pelo próprio site que podem ocupar o lugar da imagem do projeto.
+const GRAFICOS = ['salarios', 'financeiro', 'calculadora', 'clinica'] as const;
+export type Grafico = (typeof GRAFICOS)[number];
+
 export interface Projeto {
   nome: string;
   principal: boolean;
@@ -23,6 +27,9 @@ export interface Projeto {
   detalhes: [rotulo: string, valor: string][];
   links: Link[];
   imagem?: Imagem;
+  grafico?: Grafico;
+  /** O que o app faz, em itens "Termo: descrição", mostrados embaixo da imagem. */
+  funcionalidades: string[];
 }
 
 // Campo em projetos.md e como ele aparece no site, na ordem de exibição.
@@ -39,12 +46,30 @@ const LINKS = [
   ['Repositório', 'Ver código'],
 ] as const;
 
+function lerFuncionalidades(campos: Record<string, string>): string[] {
+  return (campos.Funcionalidades ?? '')
+    .split(';')
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .map(maiuscula);
+}
+
 function lerImagem(nome: string, campos: Record<string, string>): Imagem | undefined {
   const arquivo = campos.Imagem;
   if (!arquivo) return undefined;
   const descricao = campos['Descrição da imagem'];
   if (!descricao) throw new Error(`${nome}: preencha "Descrição da imagem" em conteudo/projetos.md.`);
   return { arquivo, descricao, legenda: campos['Legenda da imagem'] };
+}
+
+function lerGrafico(nome: string, campos: Record<string, string>): Grafico | undefined {
+  const grafico = campos['Gráfico'];
+  if (!grafico) return undefined;
+  if (!GRAFICOS.includes(grafico as Grafico)) {
+    throw new Error(`${nome}: o gráfico "${grafico}" não existe. Use um destes: ${GRAFICOS.join(', ')}.`);
+  }
+  if (campos.Imagem) throw new Error(`${nome}: escolha imagem ou gráfico, os dois não cabem no mesmo lugar.`);
+  return grafico as Grafico;
 }
 
 export function lerProjetos(markdown: string): Projeto[] {
@@ -64,6 +89,8 @@ export function lerProjetos(markdown: string): Projeto[] {
           return { texto, url, observacao };
         }),
         imagem: lerImagem(nome, campos),
+        grafico: lerGrafico(nome, campos),
+        funcionalidades: lerFuncionalidades(campos),
       };
     });
 }

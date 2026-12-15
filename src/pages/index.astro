@@ -16,8 +16,8 @@ const contatos = acharSecao(secoesPerfil, 'Contatos').campos;
 
 <Base titulo={`${perfil.Nome}: análise de dados e BI`} descricao={`${perfil['Título']}.`}>
   <Abertura nome={perfil.Nome} titulo={perfil['Título']} contatos={contatos} />
-  <Projetos />
   <Sobre />
+  <Projetos />
   <Formacao />
   <Certificados />
   <Contato contatos={contatos} />

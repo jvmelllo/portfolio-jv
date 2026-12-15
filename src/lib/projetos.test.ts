@@ -48,6 +48,32 @@ test('avisa quando a imagem não tem descrição para leitor de tela', () => {
   assert.throws(() => projeto('- Imagem: tela.png', '## 1. Jogo'), /Jogo.*Descrição da imagem/);
 });
 
+test('separa as funcionalidades por ponto e vírgula, com maiúscula, e pula as vazias', () => {
+  const { funcionalidades } = projeto('- Funcionalidades: rota: distância e tempo; combustível: custo da viagem; ;');
+  assert.deepEqual(funcionalidades, ['Rota: distância e tempo', 'Combustível: custo da viagem']);
+  assert.deepEqual(projeto('- Resumo: um jogo').funcionalidades, []);
+});
+
+test('lê o gráfico que ocupa o lugar da imagem', () => {
+  assert.equal(projeto('- Gráfico: salarios').grafico, 'salarios');
+  assert.equal(projeto('- Gráfico: calculadora').grafico, 'calculadora');
+  assert.equal(projeto('- Gráfico: financeiro').grafico, 'financeiro');
+  assert.equal(projeto('- Gráfico: clinica').grafico, 'clinica');
+  assert.equal(projeto('- Resumo: um jogo').grafico, undefined);
+  assert.equal(projeto('- Gráfico: [PREENCHER]').grafico, undefined);
+});
+
+test('avisa quando o gráfico não existe', () => {
+  assert.throws(() => projeto('- Gráfico: pizza', '## 1. Painel'), /Painel.*pizza.*salarios/);
+});
+
+test('avisa quando o projeto tem imagem e gráfico ao mesmo tempo', () => {
+  assert.throws(
+    () => projeto('- Gráfico: salarios\n- Imagem: tela.png\n- Descrição da imagem: Tela.', '## 1. Painel'),
+    /Painel.*imagem.*gráfico/,
+  );
+});
+
 test('os projetos reais estão completos e as imagens existem', () => {
   const projetos = lerProjetos(readFileSync('conteudo/projetos.md', 'utf8'));
   assert.deepEqual(projetos.map((p) => [p.nome, p.principal]), [
@@ -61,6 +87,22 @@ test('os projetos reais estão completos e as imagens existem', () => {
     assert.ok(p.links.length > 0, `${p.nome} sem link`);
     if (p.imagem) assert.ok(existsSync(`conteudo/arquivos/projetos/${p.imagem.arquivo}`), `falta ${p.imagem.arquivo}`);
   }
+  // Controle Financeiro e Calculadora listam o que o app faz, no fim do bloco.
+  for (const p of projetos.filter((p) => ['Controle Financeiro', 'Calculadora de gasto veicular (RJ)'].includes(p.nome))) {
+    assert.ok(p.funcionalidades.length >= 4 && p.funcionalidades.length <= 6, `${p.nome}: liste de 4 a 6 funcionalidades`);
+    for (const item of p.funcionalidades) assert.match(item, /^[^:]+: .+/, `${p.nome}: "${item}" precisa do formato Termo: descrição`);
+    assert.ok(p.imagem || p.grafico, `${p.nome} precisa de imagem ou de uma parte do app`);
+  }
+  // Cada parte do app desenhada pelo site pertence a um projeto só.
+  assert.deepEqual(
+    projetos.filter((p) => p.grafico).map((p) => [p.nome, p.grafico]),
+    [
+      ['Monitor de Equidade Salarial', 'salarios'],
+      ['Controle Financeiro', 'financeiro'],
+      ['Calculadora de gasto veicular (RJ)', 'calculadora'],
+      ['Sistema de Clínica Veterinária', 'clinica'],
+    ],
+  );
   for (const p of projetos.filter((p) => !p.principal)) {
     const detalhes = Object.fromEntries(p.detalhes);
     assert.match(detalhes.Contexto, /em grupo/, `${p.nome} precisa dizer que foi em grupo`);

@@ -1,0 +1,383 @@
+---
+// Painel do Controle Financeiro com os dados fictícios do script de demonstração do app
+// (src/dados/controle-financeiro.json). Escolher um mês mostra o resumo e os gastos dele.
+import dados from '../dados/controle-financeiro.json';
+import { nomeDoMes, resumoDoMes, usoDoOrcamento, type Situacao } from '../lib/financeiro.ts';
+import { dinheiro, numero } from '../lib/formato.ts';
+
+const meses = dados.meses.map((mes) => ({ ...mes, ...resumoDoMes(mes) }));
+const ultimo = meses.length - 1;
+// Altura das barras de entradas e saídas: o maior valor dos seis meses ocupa a altura toda.
+const maior = Math.max(...meses.flatMap((m) => [m.entradas, m.saidas]));
+const altura = (valor: number) => `${Math.max((valor / maior) * 100, 2)}%`;
+
+const orcamento = dados.orcamento.itens.map(usoDoOrcamento);
+const rotulo: Record<Situacao, string> = { ok: 'Dentro do limite', atencao: 'Atenção', estourado: 'Estourado' };
+---
+
+<div class="painel" id="painel-financeiro">
+  <p class="chamada">Painel de exemplo</p>
+
+  <div class="meses">
+    <p class="legenda" aria-hidden="true">
+      <span class="marca de-entrada"></span>Entradas
+      <span class="marca de-saida"></span>Saídas
+    </p>
+    <div class="colunas" role="group" aria-label="Escolha um mês">
+      {
+        meses.map((m, i) => (
+          <button
+            type="button"
+            data-mes={i}
+            aria-pressed={i === ultimo ? 'true' : 'false'}
+            aria-label={`${nomeDoMes(m.mes)}: entradas de ${dinheiro(m.entradas)} e saídas de ${dinheiro(m.saidas)}`}
+          >
+            <span class="barras" aria-hidden="true">
+              <span class="barra de-entrada" style={`height: ${altura(m.entradas)}`} />
+              <span class="barra de-saida" style={`height: ${altura(m.saidas)}`} />
+            </span>
+            <span class="mes" aria-hidden="true">{nomeDoMes(m.mes, true)}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    meses.map((m, i) => (
+      <div class="detalhe" data-detalhe={i} hidden={i !== ultimo}>
+        <p class="titulo-mes">{nomeDoMes(m.mes).replace(/^./, (l) => l.toUpperCase())}</p>
+        <dl class="numeros">
+          <div>
+            <dt>Entradas</dt>
+            <dd>{dinheiro(m.entradas)}</dd>
+          </div>
+          <div>
+            <dt>Saídas</dt>
+            <dd>{dinheiro(m.saidas)}</dd>
+          </div>
+          <div>
+            <dt>Resultado</dt>
+            <dd class:list={{ negativo: m.resultado < 0 }}>{dinheiro(m.resultado)}</dd>
+          </div>
+        </dl>
+        <p class="subtitulo">Gastos por categoria</p>
+        <ul class="categorias">
+          {m.gastos.map((g) => (
+            <li>
+              <span class="rotulo">{g.categoria}</span>
+              <span class="trilho" aria-hidden="true">
+                <span style={`width: ${g.parte}%`} />
+              </span>
+              <span class="valor">
+                {dinheiro(g.valor)} <small>({numero(g.parte, 0)}%)</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+
+  <div class="orcamento">
+    <p class="subtitulo">Orçamento de {nomeDoMes(dados.orcamento.mes)}</p>
+    <ul>
+      {
+        orcamento.map((o) => (
+          <li class={o.situacao}>
+            <span class="rotulo">{o.categoria}</span>
+            <span class="trilho" aria-hidden="true">
+              <span style={`width: ${Math.min(o.percentual, 100)}%`} />
+            </span>
+            <span class="situacao">{rotulo[o.situacao]}</span>
+            <span class="uso">
+              {dinheiro(o.gasto)} de {dinheiro(o.limite)} ({numero(o.percentual, 0)}%)
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <p class="nota">
+    Dados fictícios gerados pelo script de demonstração do app, de {nomeDoMes(dados.meses[0].mes)} a {nomeDoMes(dados.meses[ultimo].mes)}.
+    Na demonstração online os números mudam conforme a data.
+  </p>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('#painel-financeiro');
+  if (raiz) {
+    const botoes = [...raiz.querySelectorAll<HTMLButtonElement>('[data-mes]')];
+    const detalhes = [...raiz.querySelectorAll<HTMLElement>('[data-detalhe]')];
+    for (const botao of botoes) {
+      botao.addEventListener('click', () => {
+        for (const outro of botoes) outro.setAttribute('aria-pressed', String(outro === botao));
+        for (const detalhe of detalhes) detalhe.hidden = detalhe.dataset.detalhe !== botao.dataset.mes;
+      });
+    }
+  }
+</script>
+
+<style>
+  /* Entradas e saídas usam as duas cores de dados do site. O semáforo tem sempre texto junto da cor. */
+  .painel {
+    --entrada: var(--homens);
+    --saida: var(--mulheres);
+    --ok: #186B42;
+    --atencao: #855600;
+    --estourado: #B83232;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  :global([data-tema='escuro']) .painel {
+    --ok: #5CC78F;
+    --atencao: #E8B44C;
+    --estourado: #F08A8A;
+  }
+
+  .chamada {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+
+  .legenda {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+  }
+
+  .marca {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+  }
+
+  .marca.de-saida {
+    margin-left: 0.75rem;
+  }
+
+  /* "de-entrada", e não "entrada": essa classe já anima a abertura em base.css. */
+  .de-entrada {
+    background: var(--entrada);
+  }
+
+  .de-saida {
+    background: var(--saida);
+  }
+
+  .colunas {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Cada mês é um botão: as duas barras e o nome. O escolhido ganha borda e fundo. */
+  button {
+    display: grid;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.25rem 0.375rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    color: var(--texto-2);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    border-color: var(--linha);
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--acao);
+    background: rgb(255 255 255 / 0.6);
+    color: var(--texto);
+    font-weight: 600;
+  }
+
+  :global([data-tema='escuro']) button[aria-pressed='true'] {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .barras {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    height: 5.5rem;
+  }
+
+  .barra {
+    width: min(0.75rem, 40%);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .mes {
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .detalhe {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linha);
+  }
+
+  .titulo-mes {
+    font-weight: 600;
+  }
+
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0.5rem 0 0;
+  }
+
+  dt {
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: clamp(0.9375rem, 3.8vw, 1.0625rem);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .negativo {
+    color: var(--estourado);
+  }
+
+  .subtitulo {
+    margin-top: 1.25rem;
+    color: var(--texto-2);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.625rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Uma linha por categoria: nome, barra e valor. As linhas dividem as mesmas colunas (subgrid),
+     então todas as barras começam e terminam no mesmo lugar. */
+  ul {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    column-gap: 0.75rem;
+  }
+
+  li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    row-gap: 0.125rem;
+    align-items: center;
+    font-size: 0.9375rem;
+  }
+
+  .valor,
+  .uso {
+    text-align: right;
+  }
+
+  small {
+    color: var(--texto-2);
+  }
+
+  .rotulo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .trilho {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--linha);
+  }
+
+  .trilho > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--saida);
+  }
+
+  /* Orçamento: nome, barra e situação na linha; quanto foi gasto do limite logo abaixo da barra. */
+  .orcamento {
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--linha);
+  }
+
+  .orcamento ul {
+    gap: 0.75rem;
+  }
+
+  .orcamento .uso {
+    grid-column: 2 / -1;
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+    text-align: left;
+  }
+
+  .situacao {
+    text-align: right;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .ok .situacao {
+    color: var(--ok);
+  }
+
+  .atencao .situacao {
+    color: var(--atencao);
+  }
+
+  .estourado .situacao {
+    color: var(--estourado);
+  }
+
+  .ok .trilho > span {
+    background: var(--ok);
+  }
+
+  .atencao .trilho > span {
+    background: var(--atencao);
+  }
+
+  .estourado .trilho > span {
+    background: var(--estourado);
+  }
+
+  .nota {
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+    }
+
+    .barra,
+    .trilho > span {
+      transition: height 0.4s ease, width 0.4s ease;
+    }
+  }
+</style>

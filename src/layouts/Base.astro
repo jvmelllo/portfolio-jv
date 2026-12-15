@@ -23,15 +23,22 @@ const { titulo, descricao } = Astro.props;
     <link rel="preload" as="font" type="font/woff2" href={fonte} crossorigin />
     <script is:inline>
       // Roda antes de a página aparecer, para não piscar no tema errado.
-      // Vale a escolha salva; sem ela, vale o tema do aparelho.
+      // Vale a escolha salva pelo visitante; sem ela, o padrão é o tema claro,
+      // mesmo que o aparelho esteja no escuro.
       (() => {
         let salvo = null;
         try {
           salvo = localStorage.getItem('tema');
         } catch {}
-        const escuro = matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.tema = salvo ?? (escuro ? 'escuro' : 'claro');
+        document.documentElement.dataset.tema = salvo === 'escuro' ? 'escuro' : 'claro';
       })();
+    </script>
+    <script is:inline>
+      // As animações de entrada só ligam se o navegador sabe observar a rolagem e o visitante
+      // não pediu menos movimento. Sem isso, o conteúdo aparece direto, sem esperar script.
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('anim');
+      }
     </script>
   </head>
   <body>
@@ -40,6 +47,32 @@ const { titulo, descricao } = Astro.props;
     <main id="conteudo" tabindex="-1">
       <slot />
     </main>
+    <script is:inline>
+      // Cada bloco com data-anim aparece uma vez, quando entra na tela. Os que entram juntos
+      // sobem em sequência, com 80 ms entre um e outro.
+      (() => {
+        const raiz = document.documentElement;
+        if (!raiz.classList.contains('anim')) return;
+        try {
+          const observador = new IntersectionObserver(
+            (entradas) => {
+              let ordem = 0;
+              for (const entrada of entradas) {
+                if (!entrada.isIntersecting) continue;
+                entrada.target.style.setProperty('--atraso', Math.min(ordem++, 4) * 80 + 'ms');
+                entrada.target.classList.add('visivel');
+                observador.unobserve(entrada.target);
+              }
+            },
+            { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+          );
+          document.querySelectorAll('[data-anim]').forEach((bloco) => observador.observe(bloco));
+        } catch {
+          // Se algo falhar, a página inteira aparece parada em vez de ficar escondida.
+          raiz.classList.remove('anim');
+        }
+      })();
+    </script>
   </body>
 </html>
 

@@ -3,13 +3,14 @@ import formacaoMd from '../../conteudo/formacao.md?raw';
 import { lerSecoes, maiuscula } from '../lib/conteudo.ts';
 import Ficha from './Ficha.astro';
 
-// Cada "## Título" de formacao.md vira um item. O primeiro campo aparece como frase logo abaixo do título.
+// Cada "## Título" de formacao.md vira um item, na ordem do arquivo (a mais antiga primeiro). O primeiro campo aparece como frase logo abaixo do título.
 const itens = lerSecoes(formacaoMd)
   .filter((secao) => secao.nivel === 2)
-  .map(({ titulo, campos }) => {
+  .map(({ titulo, campos, texto }) => {
     const [primeiro, ...resto] = Object.entries(campos);
     return {
       titulo,
+      texto,
       frase: maiuscula(primeiro[1]),
       ficha: resto.map(([campo, valor]): [string, string] => [campo, maiuscula(valor)]),
     };
@@ -18,14 +19,15 @@ const itens = lerSecoes(formacaoMd)
 
 <section id="formacao" aria-labelledby="titulo-formacao">
   <div class="conteiner">
-    <h2 id="titulo-formacao">Formação</h2>
+    <h2 id="titulo-formacao" data-anim>Formação</h2>
     <div class="itens">
       {
-        itens.map(({ titulo, frase, ficha }) => (
-          <article>
+        itens.map(({ titulo, frase, ficha, texto }) => (
+          <article data-anim>
             <h3>{titulo}</h3>
             <p>{frase}</p>
             <Ficha itens={ficha} />
+            {texto && <p class="extra">{texto}</p>}
           </article>
         ))
       }
@@ -39,6 +41,7 @@ const itens = lerSecoes(formacaoMd)
     background: var(--faixa);
   }
 
+  /* Linha do tempo: da mais antiga para a mais recente, cada etapa com um traço em cima. */
   .itens {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -46,8 +49,20 @@ const itens = lerSecoes(formacaoMd)
     margin-top: 1.5rem;
   }
 
+  article {
+    padding-top: 1.25rem;
+    border-top: 3px solid var(--acao);
+  }
+
   p {
     margin-block: 0.5rem 1.25rem;
+  }
+
+  /* Uma linha solta embaixo da ficha, escrita como parágrafo em formacao.md. */
+  .extra {
+    margin-block: 1rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
 
   @media (min-width: 60rem) {
@@ -56,8 +71,8 @@ const itens = lerSecoes(formacaoMd)
     }
 
     .itens {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3.5rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
     }
   }
 </style>

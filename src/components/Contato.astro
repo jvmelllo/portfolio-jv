@@ -1,21 +1,39 @@
 ---
+import { formatarTelefone, linkWhatsApp, nomeDeUsuario } from '../lib/contatos.ts';
+
 interface Props {
   contatos: Record<string, string>;
 }
 
 const { contatos } = Astro.props;
 const email = contatos['E-mail profissional'];
-const perfis = ['LinkedIn', 'GitHub'].filter((nome) => contatos[nome]);
+const whatsapp = contatos.WhatsApp;
+
+// Contato sem endereço em conteudo/perfil.md não vira caixa.
+const caixas: { rotulo: string; valor: string; href: string }[] = [];
+if (email) caixas.push({ rotulo: 'E-mail', valor: email, href: `mailto:${email}` });
+if (whatsapp) caixas.push({ rotulo: 'WhatsApp', valor: formatarTelefone(whatsapp), href: linkWhatsApp(whatsapp) });
+if (contatos.LinkedIn) caixas.push({ rotulo: 'LinkedIn', valor: 'Ver perfil', href: contatos.LinkedIn });
+if (contatos.GitHub) {
+  caixas.push({ rotulo: 'GitHub', valor: nomeDeUsuario(contatos.GitHub) ?? 'Ver perfil', href: contatos.GitHub });
+}
 ---
 
 <section id="contato" aria-labelledby="titulo-contato">
   <div class="conteiner">
-    <h2 id="titulo-contato">Contato</h2>
-    <p>Estou em busca da minha primeira oportunidade em análise de dados e BI.</p>
-    {email && <a class="email" href={`mailto:${email}`}>{email}</a>}
-    <div class="perfis">
-      {perfis.map((nome) => <a class="botao" href={contatos[nome]}>{nome}</a>)}
-    </div>
+    <h2 id="titulo-contato" data-anim>Contato</h2>
+    <ul>
+      {
+        caixas.map(({ rotulo, valor, href }) => (
+          <li data-anim>
+            <a href={href}>
+              <span class="rotulo">{rotulo}</span>
+              <span class="valor">{valor}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>
 
@@ -27,33 +45,81 @@ const perfis = ['LinkedIn', 'GitHub'].filter((nome) => contatos[nome]);
     padding-block: 3.5rem;
     background: var(--fundo);
     color: var(--texto);
+    text-align: center;
   }
 
-  p {
-    margin-top: 1rem;
+  /* As caixas ficam no meio da página, uma por linha no celular e duas por linha no resto. */
+  ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    max-width: 52rem;
+    margin: 2rem auto 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 7.5rem;
+    padding: 1.5rem 1.25rem;
+    border: 1px solid rgb(244 249 241 / 0.4);
+    border-radius: 12px;
+    background: rgb(244 249 241 / 0.07);
+    color: var(--texto);
+    text-decoration: none;
+  }
+
+  a:hover {
+    border-color: var(--texto);
+    background: rgb(244 249 241 / 0.14);
+  }
+
+  .rotulo {
+    color: #C9E3D2;
+    font-size: 0.9375rem;
   }
 
   /* O endereço fica escrito por extenso para quem não usa um programa de e-mail poder copiar. */
-  .email {
-    display: inline-block;
-    margin-top: 1.5rem;
-    padding-block: 0.375rem;
-    font-size: clamp(1.25rem, 5.5vw, 2.25rem);
+  .valor {
+    font-size: clamp(1.0625rem, 5.4vw, 1.875rem);
     font-weight: 600;
     letter-spacing: -0.015em;
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
 
-  .perfis {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+    }
+
+    a:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
   }
 
   @media (min-width: 60rem) {
     section {
       padding-block: 5rem;
+    }
+
+    a {
+      min-height: 8.5rem;
     }
   }
 </style>

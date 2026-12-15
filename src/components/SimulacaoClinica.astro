@@ -1,0 +1,366 @@
+---
+// Simulação da regra principal do Sistema de Clínica Veterinária: toda vacina antirrábica aplicada é
+// comunicada ao governo, mesmo quando ele está fora do ar. A regra fica em src/lib/clinica.ts.
+import { MAX_TENTATIVAS } from '../lib/clinica.ts';
+
+const modos = [
+  ['normal', 'No ar'],
+  ['fora', 'Fora do ar'],
+  ['lento', 'Lento'],
+];
+const situacoes = [
+  ['CONFIRMADA', 'Confirmadas'],
+  ['PENDENTE', 'Pendentes'],
+  ['ENVIADA', 'Enviadas'],
+  ['FALHA', 'Falhas'],
+];
+---
+
+<div class="clinica" id="simulacao-clinica">
+  <p class="chamada">Simule a regra da vacina antirrábica</p>
+
+  <fieldset>
+    <legend>API do governo</legend>
+    <div class="opcoes">
+      {
+        modos.map(([valor, rotulo]) => (
+          <label>
+            <input type="radio" name="clin-modo" value={valor} checked={valor === 'normal'} />
+            <span>{rotulo}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <div class="acoes">
+    <button type="button" class="botao principal" id="clin-aplicar">Aplicar vacina</button>
+    <button type="button" class="botao" id="clin-reenviar">Reenviar pendências</button>
+  </div>
+
+  <p class="evento" id="clin-evento" aria-live="polite">
+    Aplique uma vacina com a API do governo no ar, fora do ar ou lenta e veja o que acontece com a comunicação.
+  </p>
+
+  <dl class="contagem">
+    {
+      situacoes.map(([situacao, rotulo]) => (
+        <div class:list={['caixa', situacao.toLowerCase()]}>
+          <dt>{rotulo}</dt>
+          <dd data-contagem={situacao}>0</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <ol class="lista" id="clin-lista" aria-label="Comunicações ao governo"></ol>
+
+  <template id="clin-linha">
+    <li>
+      <span class="vacina"></span>
+      <span class="selo"></span>
+      <span class="detalhe"></span>
+    </li>
+  </template>
+
+  <p class="registros">
+    Vacinas registradas no governo: <strong id="clin-registros">0</strong> de <span id="clin-vacinas">0</span>
+  </p>
+
+  <p class="nota">
+    Simulação com animais fictícios, seguindo a regra do sistema. No sistema, o reenvio roda sozinho a cada 30
+    segundos e desiste depois de {MAX_TENTATIVAS} tentativas.
+  </p>
+  <button type="button" class="recomecar" id="clin-recomecar">Recomeçar a simulação</button>
+
+  <noscript><p class="nota">A simulação precisa de JavaScript.</p></noscript>
+</div>
+
+<script>
+  import { aplicarVacina, contarSituacoes, novoEstado, reenviarPendencias, type Estado, type Modo } from '../lib/clinica.ts';
+
+  const LIMITE = 6;
+  const NOMES: Record<string, string> = { CONFIRMADA: 'Confirmada', PENDENTE: 'Pendente', ENVIADA: 'Enviada', FALHA: 'Falha' };
+
+  const raiz = document.querySelector<HTMLElement>('#simulacao-clinica');
+  if (raiz) {
+    const campo = <T extends HTMLElement>(id: string) => raiz.querySelector<T>(`#${id}`)!;
+    const lista = campo<HTMLOListElement>('clin-lista');
+    const modelo = campo<HTMLTemplateElement>('clin-linha');
+    const aplicar = campo<HTMLButtonElement>('clin-aplicar');
+    let estado: Estado = novoEstado();
+
+    function modoEscolhido(): Modo {
+      return (raiz!.querySelector<HTMLInputElement>('[name="clin-modo"]:checked')?.value ?? 'normal') as Modo;
+    }
+
+    function desenhar() {
+      const linhas = estado.comunicacoes.map((c) => {
+        const linha = modelo.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+        linha.classList.add(c.situacao.toLowerCase());
+        linha.querySelector('.vacina')!.textContent = `Vacina ${c.vacina} · ${c.animal}`;
+        linha.querySelector('.selo')!.textContent = NOMES[c.situacao];
+        const tentativas = `${c.tentativas} ${c.tentativas === 1 ? 'tentativa' : 'tentativas'}`;
+        linha.querySelector('.detalhe')!.textContent = c.protocolo ? `${tentativas} · ${c.protocolo}` : tentativas;
+        return linha;
+      });
+      lista.replaceChildren(...linhas);
+
+      const contagem = contarSituacoes(estado);
+      for (const dd of raiz!.querySelectorAll<HTMLElement>('[data-contagem]')) {
+        dd.textContent = String(contagem[dd.dataset.contagem as keyof typeof contagem]);
+      }
+      campo('clin-registros').textContent = String(estado.registrosNoGoverno);
+      campo('clin-vacinas').textContent = String(estado.comunicacoes.length);
+      if (estado.ultimoEvento) campo('clin-evento').textContent = estado.ultimoEvento;
+      aplicar.disabled = estado.comunicacoes.length >= LIMITE;
+      aplicar.title = aplicar.disabled ? `A demonstração vai até ${LIMITE} vacinas. Use Recomeçar.` : '';
+    }
+
+    aplicar.addEventListener('click', () => {
+      estado = aplicarVacina({ ...estado, modo: modoEscolhido() });
+      desenhar();
+    });
+    campo('clin-reenviar').addEventListener('click', () => {
+      estado = reenviarPendencias({ ...estado, modo: modoEscolhido() });
+      desenhar();
+    });
+    campo('clin-recomecar').addEventListener('click', () => {
+      estado = { ...novoEstado(), ultimoEvento: 'Simulação recomeçada.' };
+      desenhar();
+    });
+    desenhar();
+  }
+</script>
+
+<style>
+  /* Cada situação tem cor e texto. As cores passam de 4,5:1 sobre o painel nos dois temas. */
+  .clinica {
+    --confirmada: #186B42;
+    --pendente: #855600;
+    --enviada: #5B3FA8;
+    --falha: #B83232;
+    display: grid;
+    gap: 1rem;
+  }
+
+  :global([data-tema='escuro']) .clinica {
+    --confirmada: #5CC78F;
+    --pendente: #E8B44C;
+    --enviada: #B9A2F0;
+    --falha: #F08A8A;
+  }
+
+  .chamada {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+    color: var(--texto-2);
+    font-size: 0.9375rem;
+  }
+
+  .opcoes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  /* Botões de escolha: o rádio fica escondido para a vista, mas continua no teclado e no leitor de tela. */
+  .opcoes label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .opcoes input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .opcoes span {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .opcoes input:checked + span {
+    border-color: var(--acao);
+    background: var(--acao);
+    color: var(--sobre-acao);
+  }
+
+  .opcoes input:focus-visible + span {
+    outline: 3px solid var(--acao);
+    outline-offset: 2px;
+  }
+
+  .acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .acoes .botao {
+    flex: 1 1 10rem;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .acoes .botao:not(.principal) {
+    background: none;
+  }
+
+  .acoes .botao:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .evento {
+    min-height: 3em;
+    padding: 0.75rem 0.875rem;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.6);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  :global([data-tema='escuro']) .evento {
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .contagem {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .caixa {
+    padding: 0.5rem 0.625rem;
+    border-top: 3px solid;
+    border-radius: 4px;
+  }
+
+  dt {
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+
+  .lista {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lista:empty {
+    display: none;
+  }
+
+  .lista li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.125rem 0.75rem;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--linha);
+    border-left: 4px solid;
+    border-radius: 6px;
+    font-size: 0.9375rem;
+  }
+
+  .vacina {
+    font-weight: 600;
+  }
+
+  .selo {
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .detalhe {
+    grid-column: 1 / -1;
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+  }
+
+  /* A cor da situação vai para o traço (que usa a cor do texto) e para o selo; o resto volta à cor normal. */
+  .confirmada {
+    color: var(--confirmada);
+  }
+
+  .pendente {
+    color: var(--pendente);
+  }
+
+  .enviada {
+    color: var(--enviada);
+  }
+
+  .falha {
+    color: var(--falha);
+  }
+
+  .caixa dd,
+  .lista .vacina {
+    color: var(--texto);
+  }
+
+  .registros {
+    font-size: 0.9375rem;
+  }
+
+  .nota {
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .recomecar {
+    justify-self: start;
+    min-height: 2.75rem;
+    margin-top: -0.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--acao);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  @media (max-width: 29.99rem) {
+    .contagem {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

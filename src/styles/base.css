@@ -8,9 +8,18 @@
   --sobre-acao: #FFFFFF;
   --linha: #D3E2D8;
   --faixa: #E3EFE6;
+  --linha-faixa: #C3D8C9;
   --bloco-escuro: #14533A;
   --homens: #1B8A55;
   --mulheres: #7A5BC7;
+
+  /* Cópia das cores da página. Os blocos verdes de projeto trocam --texto, --linha e companhia,
+     e o gráfico dentro deles precisa voltar às cores originais (vale nos dois temas). */
+  --pagina-texto: var(--texto);
+  --pagina-texto-2: var(--texto-2);
+  --pagina-acao: var(--acao);
+  --pagina-linha: var(--linha);
+  --pagina-sobre-acao: var(--sobre-acao);
 
   --fonte: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --largura: 70rem;
@@ -27,6 +36,7 @@
   --sobre-acao: #0B1F16;
   --linha: #274536;
   --faixa: #173026;
+  --linha-faixa: #2E5141;
   --bloco-escuro: #1A4A35;
   --homens: #2FA56A;
   --mulheres: #9B82E8;
@@ -118,6 +128,16 @@ a {
   text-underline-offset: 0.2em;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .botao {
+    transition: transform 0.2s ease;
+  }
+
+  .botao:hover {
+    transform: translateY(-2px);
+  }
+}
+
 .botao.principal {
   background: var(--acao);
   color: var(--sobre-acao);
@@ -127,4 +147,48 @@ a {
   max-width: var(--largura);
   margin-inline: auto;
   padding-inline: var(--margem);
+}
+
+/* Animações. Leves de propósito: só opacidade e uma subida curta, uma única vez por bloco.
+   O script que escolhe quando animar fica em layouts/Base.astro. A classe "anim" só entra no <html>
+   se o navegador sabe observar a rolagem e o visitante não pediu menos movimento; sem ela, tudo aparece parado. */
+@media (prefers-reduced-motion: no-preference) {
+  .anim [data-anim] {
+    opacity: 0;
+    transform: translateY(1.125rem);
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--atraso, 0ms);
+  }
+
+  .anim [data-anim].visivel {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Abertura: sobe ao carregar a página, sem esperar a rolagem. */
+  .entrada {
+    animation: sobe 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--atraso, 0ms);
+  }
+
+  @keyframes sobe {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media print {
+  [data-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

@@ -1,0 +1,358 @@
+---
+// Simulação da Calculadora de gasto veicular: a mesma conta do app, com o Fiesta 2014 e as tarifas de pedágio
+// copiadas do repositório (src/dados/calculadora.json). A rota e o mapa ficam no app, porque dependem de uma API.
+import dados from '../dados/calculadora.json';
+import { calcularViagem, consumoDoPercurso, dinheiro, numero, type Percurso } from '../lib/viagem.ts';
+
+const { veiculo, pracas, precoPadrao, distanciaPadrao, pedagiosAtualizadosEm } = dados;
+const percursos: [Percurso, string][] = [
+  ['cidade', 'Cidade'],
+  ['estrada', 'Estrada'],
+  ['misto', 'Misto'],
+];
+
+// Valores iniciais já calculados: sem JavaScript, o visitante vê o mesmo resultado do print do app.
+const inicial = calcularViagem({
+  km: distanciaPadrao,
+  consumo: consumoDoPercurso(veiculo, 'misto'),
+  preco: precoPadrao,
+  idaEVolta: false,
+});
+
+const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const [ano, mes] = pedagiosAtualizadosEm.split('-').map(Number);
+const dataTarifas = `${meses[mes - 1]} de ${ano}`;
+---
+
+<div class="calculadora" id="calculadora">
+  <p class="chamada">Simule uma viagem</p>
+
+  <div class="controles">
+    <div class="campo">
+      <label for="calc-km">Distância</label>
+      <output id="calc-km-valor" for="calc-km">{numero(distanciaPadrao, 0)} km</output>
+      <input type="range" id="calc-km" min="1" max="600" step="1" value={distanciaPadrao} />
+    </div>
+
+    <div class="campo">
+      <label for="calc-preco">Preço do litro</label>
+      <output id="calc-preco-valor" for="calc-preco">{dinheiro(precoPadrao)}</output>
+      <input type="range" id="calc-preco" min="4" max="9" step="0.05" value={precoPadrao} />
+    </div>
+
+    <fieldset class="percurso">
+      <legend>Percurso</legend>
+      <div class="opcoes">
+        {
+          percursos.map(([valor, rotulo]) => (
+            <label>
+              <input type="radio" name="calc-percurso" value={valor} checked={valor === 'misto'} />
+              <span>
+                {rotulo}
+                <small>{numero(consumoDoPercurso(veiculo, valor), 1)} km/l</small>
+              </span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+
+    <div class="linha-final">
+      <label class="volta">
+        <input type="checkbox" id="calc-volta" />
+        Ida e volta
+      </label>
+      <div class="pedagio">
+        <label for="calc-pedagio">Pedágio</label>
+        <select id="calc-pedagio">
+          <option value="">Sem pedágio</option>
+          {pracas.map((praca) => <option value={praca.id}>{praca.nome} ({dinheiro(praca.tarifa)})</option>)}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="resultado">
+    <p class="total" aria-live="polite">
+      <span>Custo total</span>
+      <strong id="calc-total">{dinheiro(inicial.total)}</strong>
+    </p>
+    <dl>
+      <div>
+        <dt>Combustível</dt>
+        <dd id="calc-combustivel">{dinheiro(inicial.combustivel)}</dd>
+      </div>
+      <div>
+        <dt>Pedágio</dt>
+        <dd id="calc-pedagio-valor">{dinheiro(inicial.pedagio)}</dd>
+      </div>
+      <div>
+        <dt>Litros</dt>
+        <dd id="calc-litros">{numero(inicial.litros, 2)} l</dd>
+      </div>
+      <div>
+        <dt>Custo por km</dt>
+        <dd id="calc-por-km">{dinheiro(inicial.porKm)}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <p class="nota">
+    Mesma conta do app, com o {veiculo.nome} (consumo do Inmetro) e tarifas de pedágio de {dataTarifas}. A rota e o
+    mapa ficam na demonstração.
+  </p>
+</div>
+
+<script>
+  import dados from '../dados/calculadora.json';
+  import { calcularViagem, consumoDoPercurso, dinheiro, numero, type Percurso } from '../lib/viagem.ts';
+
+  const raiz = document.querySelector<HTMLElement>('#calculadora');
+  if (raiz) {
+    const campo = <T extends HTMLElement>(id: string) => raiz.querySelector<T>(`#${id}`)!;
+    const km = campo<HTMLInputElement>('calc-km');
+    const preco = campo<HTMLInputElement>('calc-preco');
+    const volta = campo<HTMLInputElement>('calc-volta');
+    const pedagio = campo<HTMLSelectElement>('calc-pedagio');
+
+    function atualizar() {
+      const percurso = (raiz!.querySelector<HTMLInputElement>('[name="calc-percurso"]:checked')?.value ?? 'misto') as Percurso;
+      const praca = dados.pracas.find((p) => p.id === pedagio.value);
+      const r = calcularViagem({
+        km: Number(km.value),
+        consumo: consumoDoPercurso(dados.veiculo, percurso),
+        preco: Number(preco.value),
+        idaEVolta: volta.checked,
+        praca,
+      });
+      campo('calc-km-valor').textContent = `${numero(Number(km.value), 0)} km`;
+      campo('calc-preco-valor').textContent = dinheiro(Number(preco.value));
+      campo('calc-total').textContent = dinheiro(r.total);
+      campo('calc-combustivel').textContent = dinheiro(r.combustivel);
+      campo('calc-pedagio-valor').textContent = dinheiro(r.pedagio);
+      campo('calc-litros').textContent = `${numero(r.litros, 2)} l`;
+      campo('calc-por-km').textContent = dinheiro(r.porKm);
+    }
+
+    raiz.addEventListener('input', atualizar);
+    raiz.addEventListener('change', atualizar);
+    // O navegador pode restaurar os campos ao voltar para a página: o resultado acompanha.
+    atualizar();
+  }
+</script>
+
+<style>
+  .calculadora {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .chamada {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+
+  .controles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem 1.5rem;
+    margin: 0;
+  }
+
+  .campo {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+  }
+
+  label,
+  legend {
+    font-size: 0.9375rem;
+    color: var(--texto-2);
+  }
+
+  output {
+    font-weight: 600;
+  }
+
+  input[type='range'] {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 2.75rem;
+    margin: 0;
+    accent-color: var(--acao);
+    cursor: pointer;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: 0.5rem;
+  }
+
+  .opcoes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  /* Botões de escolha: o rádio fica escondido para a vista, mas continua no teclado e no leitor de tela. */
+  .opcoes label {
+    position: relative;
+    display: block;
+    color: var(--texto);
+    cursor: pointer;
+  }
+
+  .opcoes input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .opcoes span {
+    display: grid;
+    gap: 0.125rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: transparent;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .opcoes small {
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .opcoes input:checked + span {
+    border-color: var(--acao);
+    background: var(--acao);
+    color: var(--sobre-acao);
+  }
+
+  .opcoes input:checked + span small {
+    color: inherit;
+  }
+
+  .opcoes input:focus-visible + span {
+    outline: 3px solid var(--acao);
+    outline-offset: 2px;
+  }
+
+  .linha-final {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .volta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--texto);
+    cursor: pointer;
+  }
+
+  .volta input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--acao);
+  }
+
+  .pedagio {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  select {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--fundo);
+    color: var(--texto);
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+
+  .resultado {
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--linha);
+  }
+
+  .total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .total span {
+    color: var(--texto-2);
+  }
+
+  .total strong {
+    font-size: clamp(1.75rem, 6vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    margin: 1rem 0 0;
+  }
+
+  dt {
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .nota {
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  @media (min-width: 30rem) {
+    .controles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .percurso,
+    .linha-final {
+      grid-column: 1 / -1;
+    }
+
+    .linha-final {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: end;
+      gap: 1.5rem;
+    }
+
+    dl {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

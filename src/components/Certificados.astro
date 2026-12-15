@@ -1,6 +1,6 @@
 ---
 import cursosMd from '../../conteudo/cursos-e-certificacoes.md?raw';
-import { acharSecao, lerSecoes, subsecoes } from '../lib/conteudo.ts';
+import { acharSecao, lerSecoes, maiuscula, subsecoes } from '../lib/conteudo.ts';
 import Certificado from './Certificado.astro';
 
 const secoes = lerSecoes(cursosMd);
@@ -8,23 +8,25 @@ const secoes = lerSecoes(cursosMd);
 const destaque = [...subsecoes(secoes, 'Certificações'), ...subsecoes(secoes, 'Em destaque')];
 const mais = subsecoes(secoes, 'Ver mais');
 const microsoft = acharSecao(secoes, 'Microsoft Learn').campos;
+const encerramento = acharSecao(secoes, 'Encerramento').campos.Texto;
 ---
 
 <section id="certificados" class="conteiner" aria-labelledby="titulo-certificados">
-  <h2 id="titulo-certificados">Certificados</h2>
-  <ul>
+  <h2 id="titulo-certificados" data-anim>Certificados</h2>
+  <ul data-anim>
     {destaque.map((certificado) => <Certificado {...certificado} />)}
   </ul>
-  <details>
+  <details data-anim>
     <summary>Ver mais {mais.length} cursos</summary>
     <ul>
       {mais.map((certificado) => <Certificado {...certificado} />)}
     </ul>
   </details>
-  <p>
+  <p data-anim>
     No Microsoft Learn, concluí a trilha {microsoft.Trilha} em {microsoft.Data}.{' '}
     <a href={microsoft.Link}>Ver perfil no Microsoft Learn</a>
   </p>
+  {encerramento && <p class="encerramento" data-anim>{maiuscula(encerramento)}</p>}
 </section>
 
 <style>
@@ -56,6 +58,13 @@ const microsoft = acharSecao(secoes, 'Microsoft Learn').campos;
 
   section > p {
     margin-top: 1rem;
+  }
+
+  /* Fecha a seção: a lista não é tudo o que sei. */
+  .encerramento {
+    color: var(--texto-2);
+    font-size: 1.125rem;
+    font-weight: 500;
   }
 
   @media (min-width: 60rem) {

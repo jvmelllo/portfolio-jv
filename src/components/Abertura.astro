@@ -1,5 +1,6 @@
 ---
-import GraficoSalarios from './GraficoSalarios.astro';
+import perfilMd from '../../conteudo/perfil.md?raw';
+import { acharSecao, lerSecoes, separarLista } from '../lib/conteudo.ts';
 
 interface Props {
   nome: string;
@@ -8,37 +9,67 @@ interface Props {
 }
 
 const { nome, titulo, contatos } = Astro.props;
-const email = contatos['E-mail profissional'];
 
 // Contato sem endereço em conteudo/perfil.md não vira botão.
+// O e-mail e o WhatsApp aparecem só na seção Contato, no fim da página.
 const botoes = [
   { texto: 'GitHub', href: contatos.GitHub },
   { texto: 'LinkedIn', href: contatos.LinkedIn },
-  { texto: 'E-mail', href: email && `mailto:${email}` },
 ].filter((botao) => botao.href);
+
+// A "consulta" devolve as quatro primeiras ferramentas de Dados, na ordem de perfil.md.
+const dados = acharSecao(lerSecoes(perfilMd), 'Habilidades').campos.Dados ?? '';
+const ferramentas = separarLista(dados)
+  .slice(0, 4)
+  .map((item) => item.replace(/ \(.+\)$/, ''))
+  .join(', ');
 ---
 
 <section class="abertura conteiner">
-  <div>
-    <h1>{nome}</h1>
-    <p>{titulo}.</p>
-    <div class="botoes">
+  <div class="texto">
+    <h1 class="entrada">{nome}</h1>
+    <p class="entrada" style="--atraso: 120ms">{titulo}.</p>
+    <div class="botoes entrada" style="--atraso: 240ms">
       <a class="botao principal" href="#projetos">Ver projetos</a>
       {botoes.map(({ texto, href }) => <a class="botao" href={href}>{texto}</a>)}
     </div>
   </div>
-  <GraficoSalarios />
+
+  <!-- Enfeite: repete em forma de consulta SQL o que o texto ao lado já diz, por isso fica fora do leitor de tela. -->
+  <div class="consulta entrada" style="--atraso: 360ms" aria-hidden="true">
+    <div class="editor">
+      <p class="arquivo">consulta.sql</p>
+      <pre><span class="chave">SELECT</span> nome, foco, ferramentas
+<span class="chave">FROM</span>   portfolio
+<span class="chave">WHERE</span>  oportunidade = <span class="texto-sql">'primeira'</span>;</pre>
+    </div>
+    <div class="resultado">
+      <div class="linha cabeca">
+        <span>nome</span>
+        <span>foco</span>
+        <span>ferramentas</span>
+      </div>
+      <div class="linha">
+        <span data-rotulo="nome"><strong>{nome}</strong></span>
+        <span data-rotulo="foco">análise de dados e BI</span>
+        <span data-rotulo="ferramentas">{ferramentas}</span>
+      </div>
+    </div>
+  </div>
 </section>
 
 <style>
+  /* A abertura não ocupa a tela toda: o Sobre já aparece logo abaixo. */
   .abertura {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-content: center;
     gap: 2.5rem;
-    padding-block: 4rem 4rem;
+    min-height: min(36rem, calc(100svh - var(--altura-menu)));
+    padding-block: 3.5rem;
   }
 
-  p {
+  .texto p {
     margin-top: 1rem;
     max-width: 30rem;
     font-size: 1.1875rem;
@@ -49,6 +80,89 @@ const botoes = [
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 1.5rem;
+  }
+
+  /* Editor de código: sempre escuro, nos dois temas. */
+  .editor {
+    overflow: hidden;
+    border: 1px solid #274536;
+    border-radius: 14px;
+    background: #10261C;
+    color: #E6F2EA;
+  }
+
+  :global([data-tema='escuro']) .editor {
+    background: #0A1A12;
+  }
+
+  .arquivo {
+    max-width: none;
+    padding: 0.5rem 1rem;
+    background: #173026;
+    color: #A9C4B5;
+    font-size: 0.875rem;
+  }
+
+  pre {
+    margin: 0;
+    padding: 1rem;
+    overflow-x: auto;
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+  .chave {
+    color: #8FD6AE;
+  }
+
+  .texto-sql {
+    color: #B7A4F0;
+  }
+
+  /* Tabela com o resultado da consulta. */
+  .resultado {
+    margin-top: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    background: #FFFFFF;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  :global([data-tema='escuro']) .resultado {
+    background: #173026;
+  }
+
+  .linha {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .linha span {
+    padding: 0.75rem 1rem;
+  }
+
+  .cabeca {
+    display: none;
+  }
+
+  /* No celular cada coluna vira uma linha, com o nome da coluna antes do valor. */
+  .linha span::before {
+    content: attr(data-rotulo);
+    display: block;
+    color: var(--texto-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .linha span + span {
+    border-top: 1px solid var(--linha);
+  }
+
+  strong {
+    font-weight: 600;
   }
 
   /* No celular, "Ver projetos" ocupa a linha toda e os contatos dividem a de baixo. */
@@ -62,12 +176,47 @@ const botoes = [
     }
   }
 
+  @media (min-width: 40rem) {
+    pre {
+      padding: 1.25rem 1.5rem;
+      font-size: 1.0625rem;
+    }
+
+    .linha {
+      grid-template-columns: 1fr 1.1fr 1.4fr;
+    }
+
+    .cabeca {
+      display: grid;
+      background: var(--faixa);
+      color: var(--texto-2);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .cabeca span {
+      padding-block: 0.625rem;
+    }
+
+    .linha span::before {
+      content: none;
+    }
+
+    .linha span + span {
+      border-top: 0;
+    }
+  }
+
   @media (min-width: 60rem) {
     .abertura {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+      grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
       align-items: center;
-      gap: 3rem;
-      padding-block: 3rem 5rem;
+      gap: 4rem;
+      padding-block: 4rem;
+    }
+
+    pre {
+      font-size: 1.1875rem;
     }
   }
 </style>

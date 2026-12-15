@@ -1,0 +1,104 @@
+{
+  "_origem": "Copiado do repositório jvmelllo/calculadora-gasto-veicular (veiculos.json e pedagios.json). Praças sem tarifa ficam de fora, como no app.",
+  "pedagiosAtualizadosEm": "2026-10-13",
+  "veiculo": {
+    "nome": "Ford Fiesta 1.6 PowerShift 2014",
+    "cidade": 11.4,
+    "estrada": 13.9
+  },
+  "precoPadrao": 6.5,
+  "distanciaPadrao": 26,
+  "pracas": [
+    {
+      "id": "ponte-rio-niteroi",
+      "nome": "Ponte Rio–Niterói",
+      "tarifa": 6.6,
+      "umSentido": true,
+      "vigencia": "2026-03"
+    },
+    {
+      "id": "linha-amarela",
+      "nome": "Linha Amarela",
+      "tarifa": 4.0,
+      "umSentido": false,
+      "vigencia": "2026-04-18"
+    },
+    {
+      "id": "dutra-itatiaia",
+      "nome": "Via Dutra — Itatiaia",
+      "tarifa": 14.7,
+      "umSentido": false,
+      "vigencia": "2026-09-01"
+    },
+    {
+      "id": "rio-santos-itaguai",
+      "nome": "Rio–Santos — Itaguaí (km 414)",
+      "tarifa": 4.9,
+      "umSentido": false,
+      "vigencia": "2026-09-01"
+    },
+    {
+      "id": "rio-santos-mangaratiba",
+      "nome": "Rio–Santos — Mangaratiba (km 447)",
+      "tarifa": 4.9,
+      "umSentido": false,
+      "vigencia": "2026-09-01"
+    },
+    {
+      "id": "rio-santos-paraty",
+      "nome": "Rio–Santos — Paraty (km 538)",
+      "tarifa": 4.9,
+      "umSentido": false,
+      "vigencia": "2026-09-01"
+    },
+    {
+      "id": "br101-norte-campos",
+      "nome": "BR-101 Norte — Campos dos Goytacazes (km 40,50)",
+      "tarifa": 10.8,
+      "umSentido": false,
+      "vigencia": "2026-09-09"
+    },
+    {
+      "id": "br101-norte-km123",
+      "nome": "BR-101 Norte — Conceição de Macabu/Serrinha (km 123,07)",
+      "tarifa": 10.8,
+      "umSentido": false,
+      "vigencia": "2026-09-09"
+    },
+    {
+      "id": "br101-norte-casimiro",
+      "nome": "BR-101 Norte — Casimiro de Abreu (km 192,82)",
+      "tarifa": 10.8,
+      "umSentido": false,
+      "vigencia": "2026-09-09"
+    },
+    {
+      "id": "br101-norte-rio-bonito",
+      "nome": "BR-101 Norte — Rio Bonito (km 252,85)",
+      "tarifa": 10.8,
+      "umSentido": false,
+      "vigencia": "2026-09-09"
+    },
+    {
+      "id": "br101-norte-sao-goncalo",
+      "nome": "BR-101 Norte — São Gonçalo (km 299,69)",
+      "tarifa": 10.8,
+      "umSentido": true,
+      "vigencia": "2026-09-09"
+    },
+    {
+      "id": "rio-teresopolis-guapimirim",
+      "nome": "Rio–Teresópolis — Guapimirim",
+      "tarifa": 21.0,
+      "umSentido": false,
+      "vigencia": "2026-03-22"
+    },
+    {
+      "id": "acesso-manilha-mage",
+      "nome": "Acesso a Manilha, por Magé",
+      "tarifa": 20.2,
+      "umSentido": false,
+      "vigencia": "2026-03-22"
+    }
+  ]
+}

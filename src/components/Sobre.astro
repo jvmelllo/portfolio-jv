@@ -1,57 +1,102 @@
 ---
 import cursosMd from '../../conteudo/cursos-e-certificacoes.md?raw';
 import perfilMd from '../../conteudo/perfil.md?raw';
-import { acharSecao, lerSecoes, maiuscula, subsecoes } from '../lib/conteudo.ts';
+import { acharSecao, lerSecoes, maiuscula, separarLista, subsecoes } from '../lib/conteudo.ts';
 
 const perfil = lerSecoes(perfilMd);
 const sobre = acharSecao(perfil, 'Sobre mim').texto;
-const habilidades = Object.entries(acharSecao(perfil, 'Habilidades').campos);
+// Cada grupo de habilidades vira uma linha de etiquetas. O primeiro (Dados) é a área que busco.
+const habilidades = Object.entries(acharSecao(perfil, 'Habilidades').campos).map(
+  ([grupo, lista]) => [grupo, separarLista(lista)] as const,
+);
 
 const idiomas = subsecoes(lerSecoes(cursosMd), 'Idiomas')
   .filter(({ campos }) => Object.keys(campos).length > 0)
-  .map(({ titulo, campos }) => [
-    titulo.replace(/ \(.+\)$/, ''),
-    Object.entries(campos).map(([campo, nivel]) => `${campo}: ${nivel}.`).join(' '),
-  ]);
+  .map(({ titulo, campos }) => ({
+    nome: titulo.replace(/ \(.+\)$/, ''),
+    niveis: Object.entries(campos).map(([campo, nivel]) => `${maiuscula(campo)}: ${nivel}`),
+  }));
 ---
 
-<section id="sobre" class="conteiner" aria-labelledby="titulo-sobre">
-  <div>
-    <h2 id="titulo-sobre">Sobre</h2>
-    <p>{sobre}</p>
+<section id="sobre" aria-labelledby="titulo-sobre">
+  <div class="conteiner">
+    <div class="colunas">
+      <div class="apresentacao" data-anim>
+        <h2 id="titulo-sobre">Sobre</h2>
+        <p>{sobre}</p>
+      </div>
+
+      <dl data-anim>
+        {
+          habilidades.map(([grupo, itens], i) => (
+            <div class:list={['grupo', { destaque: i === 0 }]}>
+              <dt>{grupo}</dt>
+              <dd>
+                <ul>
+                  {itens.map((item) => <li>{item}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+        {
+          idiomas.map(({ nome, niveis }) => (
+            <div class="grupo idioma">
+              <dt>Idiomas</dt>
+              <dd>
+                <p class="lingua">{nome}</p>
+                <ul class="niveis">
+                  {niveis.map((nivel) => <li>{nivel}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </div>
-  <dl>
-    {
-      [...habilidades, ...idiomas].map(([grupo, lista]) => (
-        <div>
-          <dt>{grupo}</dt>
-          <dd>{maiuscula(lista)}</dd>
-        </div>
-      ))
-    }
-  </dl>
 </section>
 
 <style>
+  /* Faixa de cor de ponta a ponta, como os blocos de projeto. No computador, título e texto
+     ficam à esquerda, centralizados na altura das habilidades. */
   section {
+    padding-block: 3.5rem;
+    background: var(--faixa);
+  }
+
+  .colunas {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
-    padding-block: 3.5rem;
   }
 
-  p {
+  .apresentacao p {
     margin-top: 1rem;
     font-size: 1.1875rem;
   }
 
   dl {
     display: grid;
-    gap: 1.25rem;
     margin: 0;
   }
 
+  .grupo {
+    padding-block: 1.125rem;
+    border-top: 1px solid var(--linha-faixa);
+  }
+
+  .grupo:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .grupo:last-child {
+    padding-bottom: 0;
+  }
+
   dt {
+    margin-bottom: 0.625rem;
     color: var(--texto-2);
     font-size: 0.9375rem;
   }
@@ -60,18 +105,73 @@ const idiomas = subsecoes(lerSecoes(cursosMd), 'Idiomas')
     margin: 0;
   }
 
-  /* Dados vem primeiro e maior, porque é a área que busco. */
-  div:first-child > dd {
-    font-size: 1.375rem;
-    font-weight: 600;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Etiquetas com contorno. As de Dados vêm preenchidas, porque é a área que busco. */
+  li {
+    padding: 0.3125rem 0.8125rem;
+    border: 1px solid var(--linha-faixa);
+    border-radius: 999px;
+    background: var(--fundo);
+    font-size: 0.9375rem;
     line-height: 1.35;
+  }
+
+  .destaque li {
+    border-color: var(--acao);
+    background: var(--acao);
+    color: var(--sobre-acao);
+    font-weight: 500;
+  }
+
+  /* O idioma é um texto corrido, não uma etiqueta. */
+  .lingua {
+    font-weight: 600;
+  }
+
+  .niveis {
+    display: block;
+    margin-top: 0.125rem;
+  }
+
+  .niveis li {
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--texto-2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    li {
+      transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .grupo:not(.idioma) li:hover {
+      transform: translateY(-2px);
+      border-color: var(--acao);
+    }
   }
 
   @media (min-width: 60rem) {
     section {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
-      gap: 3.5rem;
       padding-block: 5rem;
+    }
+
+    .colunas {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+      align-items: center;
+      gap: 3.5rem;
     }
   }
 </style>

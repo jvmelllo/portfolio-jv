@@ -9,7 +9,7 @@ const menores = projetos.filter((p) => !p.principal);
 ---
 
 <section id="projetos" aria-labelledby="titulo-projetos">
-  <h2 id="titulo-projetos" class="conteiner">Projetos</h2>
+  <h2 id="titulo-projetos" class="conteiner" data-anim>Projetos</h2>
   <div class="principais">
     {principais.map((projeto) => <Projeto {...projeto} />)}
   </div>

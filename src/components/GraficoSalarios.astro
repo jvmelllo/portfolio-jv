@@ -1,5 +1,5 @@
 ---
-// Gráfico da abertura. O SVG é desenhado quando o site é gerado, então o visitante
+// Gráfico do projeto Monitor de Equidade Salarial. O SVG é desenhado quando o site é gerado, então o visitante
 // não baixa os dados nem uma biblioteca de gráficos. Regras em docs/desenho-do-site.md.
 import csv from '../dados/equidade-salarial.csv?raw';
 import { formatarDiferenca, formatarReais, lerPessoas, posicaoLog, resumirPorCargo } from '../lib/salarios.ts';
@@ -42,7 +42,7 @@ const linhas = cargos.map((c, i) => {
 <figure>
   <figcaption>
     <p class="titulo">A média das mulheres é menor em {mulheresAbaixo} dos {cargos.length} cargos</p>
-    <p>Dados fictícios do Monitor de Equidade Salarial. Cada ponto é uma pessoa e o traço é a média.</p>
+    <p>Dados fictícios deste projeto. Cada ponto é uma pessoa e o traço é a média.</p>
     <ul>
       <li><span class="chave mulheres"></span>Mulheres</li>
       <li><span class="chave homens"></span>Homens</li>

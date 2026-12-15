@@ -1,7 +1,7 @@
 ---
 const itens = [
-  ['projetos', 'Projetos'],
   ['sobre', 'Sobre'],
+  ['projetos', 'Projetos'],
   ['formacao', 'Formação'],
   ['certificados', 'Certificados'],
   ['contato', 'Contato'],
@@ -30,18 +30,9 @@ const itens = [
 <script>
   const raiz = document.documentElement;
   const botao = document.querySelector<HTMLButtonElement>('#tema')!;
-  const aparelhoEscuro = matchMedia('(prefers-color-scheme: dark)');
 
   function descreverBotao() {
     botao.setAttribute('aria-label', raiz.dataset.tema === 'escuro' ? 'Mudar para tema claro' : 'Mudar para tema escuro');
-  }
-
-  function temaSalvo() {
-    try {
-      return localStorage.getItem('tema');
-    } catch {
-      return null;
-    }
   }
 
   botao.addEventListener('click', () => {
@@ -49,12 +40,6 @@ const itens = [
     try {
       localStorage.setItem('tema', raiz.dataset.tema);
     } catch {}
-    descreverBotao();
-  });
-
-  aparelhoEscuro.addEventListener('change', () => {
-    if (temaSalvo()) return;
-    raiz.dataset.tema = aparelhoEscuro.matches ? 'escuro' : 'claro';
     descreverBotao();
   });
 
@@ -116,6 +101,14 @@ const itens = [
     font-size: clamp(0.8125rem, 3.9vw, 1rem);
     text-decoration: none;
     border-block: 3px solid transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
+    }
   }
 
   a:hover {

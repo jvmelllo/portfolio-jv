@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lerSecoes, acharSecao, subsecoes } from './conteudo.ts';
+import { lerSecoes, acharSecao, separarLista, subsecoes } from './conteudo.ts';
 
 test('separa as seções pelo título e guarda o nível', () => {
   const secoes = lerSecoes('# Cursos\n\n## Em destaque\n\n### Excel\n- Emissor: PUC-Rio\n');
@@ -87,10 +87,30 @@ test('lista só as subseções que pertencem à seção', () => {
   assert.deepEqual(subsecoes(secoes, 'Ver mais').map((s) => s.titulo), ['LGPD']);
 });
 
+test('separa uma lista por vírgulas sem cortar o que está entre parênteses', () => {
+  assert.deepEqual(separarLista('Power BI, SQL (MySQL, Postgres), Python'), ['Power BI', 'SQL (MySQL, Postgres)', 'Python']);
+  assert.deepEqual(separarLista('  Excel ,Python,  '), ['Excel', 'Python']);
+  assert.deepEqual(separarLista(''), []);
+});
+
+test('as habilidades reais viram itens e o primeiro grupo é dados', () => {
+  const habilidades = acharSecao(lerSecoes(readFileSync('conteudo/perfil.md', 'utf8')), 'Habilidades').campos;
+  const [primeiro, ...outros] = Object.entries(habilidades);
+  assert.equal(primeiro[0], 'Dados');
+  assert.ok(separarLista(primeiro[1]).includes('Python'));
+  for (const [grupo, lista] of outros) assert.ok(separarLista(lista).length > 0, grupo);
+});
+
+test('o fim da lista de certificados existe e não está vazio', () => {
+  const secoes = lerSecoes(readFileSync('conteudo/cursos-e-certificacoes.md', 'utf8'));
+  assert.equal(acharSecao(secoes, 'Encerramento').campos.Texto, 'entre outros conhecimentos');
+});
+
 test('a formação real mostra o IBMR e o Ânima Social', () => {
   const secoes = lerSecoes(readFileSync('conteudo/formacao.md', 'utf8')).filter((s) => s.nivel === 2);
-  const ibmr = secoes[0];
-  assert.equal(ibmr.campos['Instituição'], 'Centro Universitário IBMR');
+  const ibmr = secoes.find((s) => s.campos['Instituição'] === 'Centro Universitário IBMR')!;
+  const ufu = secoes.findIndex((s) => s.campos['Instituição']?.includes('UFU'));
+  assert.ok(ufu !== -1 && ufu < secoes.indexOf(ibmr), 'a UFU vem antes do IBMR, em ordem de tempo');
   assert.ok(ibmr.campos['Início'] && ibmr.campos['Previsão de conclusão']);
   assert.ok(secoes.some((s) => s.titulo.includes('Ânima Social')));
 });
