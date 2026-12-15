@@ -5,11 +5,13 @@ Uma linha sem "- " na frente aparece como frase embaixo dos campos.
 - Apresentação: Da graduação interrompida na UFU ao curso atual no IBMR, com pesquisa e extensão no meio do caminho.
 
 ## Sistemas de Informação
-- Instituição: Universidade Federal de Uberlândia (UFU)
+- Instituição: Universidade Federal de Uberlândia (UFU), campus Monte Carmelo
 - Situação: interrompido
 - Período: 2020 a 2023
+- Disciplinas em destaque: Estatística; Banco de dados; Álgebra linear; Matemática financeira e análise de investimentos; Gestão empresarial; Fundamentos de marketing; Empreendedorismo em informática
 - Mostrar no site: sim
 
+Ingresso pelo SISU, em 1º lugar no processo seletivo.
 Participação em iniciação científica sobre inventário da fauna de uma fazenda.
 
 ## Sistemas de Informação
