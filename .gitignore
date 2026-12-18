@@ -5,4 +5,9 @@ dist/
 .env
 .env.*
 privado/
-.claude/settings.local.json
+
+# Arquivos pessoais: instruções para a IA e anotações. Ficam no PC, fora do GitHub.
+.claude/
+CLAUDE.md
+COMO-PEDIR.md
+IDEIAS.md
